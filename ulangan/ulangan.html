@@ -17,6 +17,8 @@ button{padding:11px 14px;border:0;border-radius:10px;font-weight:700;cursor:poin
 .soal-box{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0}.progress{height:10px;background:#eee;border-radius:10px;overflow:hidden;margin:8px 0}.progress>div{height:100%;background:#0f766e;width:0%;transition:.3s}
 .kunci-box{background:#dcfce7;padding:12px;border-radius:12px;font-weight:700;text-align:center}
 .warn{background:#fef9c3;padding:10px;border-radius:10px;font-size:13px;margin:8px 0}
+  .btn-melayang{position:fixed;right:12px;bottom:12px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.btn-melayang button{padding:12px 14px;border-radius:50px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25);width:auto}
 </style></head>
 <body>
 <div class="header"><h2>🕌 SMKS AL MANAR<br>ISLAMIC SCHOOL</h2><p>V3 - ESSAY OTOMATIS + KOREKSI GURU • Hapus Soal TIDAK Hapus Jawaban</p></div>
@@ -47,7 +49,7 @@ button{padding:11px 14px;border:0;border-radius:10px;font-weight:700;cursor:poin
 <label style="margin-top:12px;display:block"><input type="checkbox" id="acakSoal" onchange="toggleAcak()" style="width:auto"> Acak Pilihan A-E</label>
 <label><input type="checkbox" id="acakUrutanSoal" onchange="toggleAcakUrutan()" style="width:auto"> Acak Urutan Soal</label>
 <h3>Daftar Soal:</h3><div id="listSoalUlangan"></div>
-<h3>Hasil / Nilai:</h3><button class="btn" onclick="downloadCSV()" style="background:#16a34a">📥 Download Nilai - CSV</button><div id="listHasilUlangan"></div></div>
+<h3 id="judulHasilUlangan">Hasil / Nilai:</h3><button class="btn" onclick="downloadCSV()" style="background:#16a34a">📥 Download Nilai - CSV</button><div id="listHasilUlangan"></div></div>
 <div id="panelSiswa" class="card hidden"><h3 id="judulUlanganSiswa">Ulangan</h3><p class="small" id="infoUlanganSiswa"></p>
 <div class="progress"><div id="progressBar"></div></div>
 <p class="small" id="progressText" style="text-align:center"></p>
@@ -212,4 +214,12 @@ function imporLinkUlangan(){
   }
   fetch(csvLink).then(r=>r.text()).then(t=>prosesCSVUlangan(t)).catch(()=>alert('Gagal, Pak. Sheet-nya belum di-Bagikan > Siapa saja, Pak. Pakai cara File CSV aja, Pak. Itu yang paling aman.'));
 }
+</script>
+<div class="btn-melayang">
+<button onclick="keAtas()" style="background:#0f766e;color:#fff">⬆️ Ke Atas</button>
+<button onclick="keHasil()" style="background:#f59e0b;color:#fff">📋 Ke Hasil Ulangan</button>
+</div>
+<script>
+function keAtas(){ window.scrollTo({top:0, behavior:'smooth'}); }
+function keHasil(){ let el=document.getElementById('judulHasilUlangan'); if(el){ el.scrollIntoView({behavior:'smooth'}); } else { window.scrollTo({top:0, behavior:'smooth'}); } }
 </script></body></html>
