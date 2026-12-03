@@ -1,23 +1,25 @@
 {
+  "id": "/almanar/gudang-pak-asep/",
   "name": "Gudang Link Pak Asep",
   "short_name": "Gudang Link",
   "description": "Tempat simpan semua link Bapak - Biar gak lupa, Pak",
-  "start_url": "./index.html",
+  "start_url": "/almanar/gudang-pak-asep/index.html",
+  "scope": "/almanar/gudang-pak-asep/",
   "display": "standalone",
   "background_color": "#1e3a8a",
   "theme_color": "#1e3a8a",
   "icons": [
     {
-      "src": "icon.png",
-      "sizes": "512x512",
+      "src": "icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.png",
-      "sizes": "192x192",
+      "src": "icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
