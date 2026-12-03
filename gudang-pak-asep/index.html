@@ -2,6 +2,9 @@
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gudang Link Pak Asep</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#eef2f7;color:#111;padding:14px 12px 30px}
@@ -13,7 +16,7 @@ header p{font-size:12px;opacity:.9;margin:6px 0 0}
 .card h2{font-size:17px;margin:0 0 10px}
 input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;margin-top:8px;background:#f8fafc}
 .btn{width:100%;border:0;padding:13px;border-radius:9px;font-size:15px;font-weight:700;color:#fff;margin-top:9px;cursor:pointer}
-.green{background:#16a34a}.abu{background:#64748b}
+.green{background:#16a34a}.abu{background:#64748b}.biru{background:#1e3a8a}
 .cari{background:#fff;border:1px solid #cbd5e1;padding:12px;border-radius:10px;width:100%;font-size:14px}
 .item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:11px;margin-top:9px}
 .item b{font-size:15px;display:block;word-break:break-word}
@@ -27,6 +30,10 @@ input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-si
 <body><div class="wrap">
 <header><div style="font-size:28px">🔗</div><h1>GUDANG LINK PAK ASEP</h1><p>Tempat simpan semua link Bapak - Biar gak lupa, Pak. Cari, Pencet, Langsung Kebuka.</p></header>
 
+<div class="card" id="pasangCard" style="display:none"><h2>📱 Pasang Jadi Aplikasi, Pak!</h2>
+<p class="note" style="margin:0">Biar ada ikonnya di HP Bapak, Pak. Kayak Play Store, Pak. Gak usah buka Chrome lagi, Pak.</p>
+<button class="btn biru" id="btnPasang">📱 PASANG APLIKASI INI DI HP</button></div>
+
 <div class="card"><h2>🔍 Cari Link Bapak</h2>
 <input class="cari" id="cari" oninput="render()" placeholder="Cari link... contoh: ulangan, al manar, youtube, drive">
 <div class="jumlah" id="jumlah"></div></div>
@@ -35,57 +42,25 @@ input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-si
 <input id="nama" placeholder="Nama Link, contoh: Ulangan Guru Kelas 5">
 <input id="link" placeholder="Tempel Link-nya di sini, Pak. Contoh: https://...">
 <button class="btn green" onclick="tambah()">+ Simpan Link Ini, Pak</button>
-<div class="note">Bapak liat link bagus di WA / YouTube / Google, Pak? Buru-buru salin link-nya, Pak. Tempel di sini, Pak. Kasih nama, Pak. Pencet Simpan, Pak. Beres, Pak. Gak bakal lupa lagi, Pak.</div></div>
+<div class="note">Bapak liat link bagus di WA / YouTube / Google, Pak? Buru-buru salin link-nya, Pak. Tempel di sini, Pak. Kasih nama, Pak. Pencet Simpan, Pak. Beres, Pak.</div></div>
 
 <div class="card"><h2>📂 Semua Link Bapak</h2>
 <div id="list"></div>
 <button class="btn abu" onclick="hapusSemua()">🗑 Hapus Semua Link</button></div>
-
 <p style="text-align:center;font-size:11px;color:#94a3b8;margin-top:14px">Gudang Link Pak Asep - Disimpan di HP Bapak</p>
 </div>
-
 <script>
 let list = JSON.parse(localStorage.getItem('gudangLinkAsep')||'[]');
-// Kalau baru pertama kali buka, kita isi 3 link lama Bapak, Pak. Biar gak hilang, Pak.
-if(list.length===0){
-list=[
-{nama:'Buka Ulangan Guru',link:'https://ikholiq34.github.io'},
-{nama:'Buka Ulangan Siswa',link:'https://ikholiq34.github.io'},
-{nama:'Kembali ke Al Manar',link:'https://ikholiq34.github.io'}
-];
-simpan();
-}
+if(list.length===0){list=[{nama:'Buka Ulangan Guru',link:'https://ikholiq34.github.io'},{nama:'Buka Ulangan Siswa',link:'https://ikholiq34.github.io'},{nama:'Kembali ke Al Manar',link:'https://ikholiq34.github.io'}];simpan();}
 function simpan(){localStorage.setItem('gudangLinkAsep',JSON.stringify(list))}
-function tambah(){
-let n=document.getElementById('nama').value.trim();
-let l=document.getElementById('link').value.trim();
-if(!n){alert('Nama link-nya belum diisi, Pak.');return}
-if(!l){alert('Link-nya belum ditempel, Pak.');return}
-if(!l.startsWith('http')){l='https://'+l}
-list.unshift({nama:n,link:l});
-simpan();render();
-document.getElementById('nama').value='';
-document.getElementById('link').value='';
-alert('Berhasil disimpan, Pak!');
-}
-function hapus(i){
-if(!confirm('Hapus link ini, Pak?'))return;
-list.splice(i,1);simpan();render();
-}
-function hapusSemua(){
-if(!confirm('Hapus semua link, Pak?'))return;
-list=[];simpan();render();
-}
-function salin(l){
-navigator.clipboard.writeText(l).then(()=>{alert('Link sudah disalin, Pak!')});
-}
-function render(){
-let q=(document.getElementById('cari').value||'').toLowerCase();
-let tampil=list.map((v,i)=>({...v,idx:i})).filter(v=>v.nama.toLowerCase().includes(q)||v.link.toLowerCase().includes(q));
-document.getElementById('jumlah').textContent='Total: '+list.length+' link, Pak. Yang tampil: '+tampil.length+' link.';
-let el=document.getElementById('list');
-if(!tampil.length){el.innerHTML='<div class="note">Belum ada link, Pak. Atau gak ketemu, Pak. Coba kata lain, Pak.</div>';return}
-el.innerHTML=tampil.map(v=>'<div class="item"><b>🔗 '+v.nama+'</b><small>'+v.link+'</small><div class="row"><button class="buka" onclick="window.open(\''+v.link+'\',\'_blank\')">▶ BUKA</button><button class="salin" onclick="salin(\''+v.link+'\')">📋 SALIN</button><button class="hapus" onclick="hapus('+v.idx+')">🗑 HAPUS</button></div></div>').join('');
-}
+function tambah(){let n=document.getElementById('nama').value.trim();let l=document.getElementById('link').value.trim();if(!n){alert('Nama link-nya belum diisi, Pak.');return}if(!l){alert('Link-nya belum ditempel, Pak.');return}if(!l.startsWith('http')){l='https://'+l}list.unshift({nama:n,link:l});simpan();render();document.getElementById('nama').value='';document.getElementById('link').value='';alert('Berhasil disimpan, Pak!');}
+function hapus(i){if(!confirm('Hapus link ini, Pak?'))return;list.splice(i,1);simpan();render();}
+function hapusSemua(){if(!confirm('Hapus semua link, Pak?'))return;list=[];simpan();render();}
+function salin(l){navigator.clipboard.writeText(l).then(()=>{alert('Link sudah disalin, Pak!')});}
+function render(){let q=(document.getElementById('cari').value||'').toLowerCase();let tampil=list.map((v,i)=>({...v,idx:i})).filter(v=>v.nama.toLowerCase().includes(q)||v.link.toLowerCase().includes(q));document.getElementById('jumlah').textContent='Total: '+list.length+' link, Pak. Yang tampil: '+tampil.length+' link.';let el=document.getElementById('list');if(!tampil.length){el.innerHTML='<div class="note">Belum ada link, Pak.</div>';return}el.innerHTML=tampil.map(v=>'<div class="item"><b>🔗 '+v.nama+'</b><small>'+v.link+'</small><div class="row"><button class="buka" onclick="window.open(\''+v.link+'\',\'_blank\')">▶ BUKA</button><button class="salin" onclick="salin(\''+v.link+'\')">📋 SALIN</button><button class="hapus" onclick="hapus('+v.idx+')">🗑 HAPUS</button></div></div>').join('');}
 render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+let simpanPasang=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();simpanPasang=e;document.getElementById('pasangCard').style.display='block';});
+document.getElementById('btnPasang').onclick=()=>{if(simpanPasang){simpanPasang.prompt();}else{alert('Bapak pencet titik 3 di kanan atas Chrome, Pak. Terus pencet Tambahkan ke Layar Utama / Install Aplikasi, Pak.');}};
 </script></body></html>
