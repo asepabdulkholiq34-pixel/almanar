@@ -84,7 +84,12 @@ function simpanKode(){let a=document.getElementById('kodeOrtuBaru').value.trim()
 function gantiPassword(){let lama=document.getElementById('passLama').value;let baru=document.getElementById('passBaru').value;let baru2=document.getElementById('passBaru2').value;if(!cekPassword(lama)){alert('Password Lama salah, Pak!');return;}if(baru.length<4){alert('Password Baru minimal 4 huruf/angka, Pak!');return;}if(baru!==baru2){alert('Password Baru tidak sama, Pak!');return;}db.passGuru=baru;save();document.getElementById('passLama').value='';document.getElementById('passBaru').value='';document.getElementById('passBaru2').value='';alert('Password baru tersimpan, Pak!');}
 function logout(){location.reload();}
 let pages=['Absensi','Izin','Pesan','Jadwal','Info'];let pageIdx=0;
-function showTab(n){pageIdx=pages.indexOf(n);pages.forEach(x=>{document.getElementById('page'+x).classList.toggle('hidden',x!==n);});document.getElementById('pageNotif').classList.add('hidden');document.getElementById('btnPrev').style.display=(pageIdx===0)?'none':'block';document.getElementById('btnNext').style.display=(pageIdx===pages.length-1)?'none':'block';}
+function showTab(n){
+  pageIdx=pages.indexOf(n);
+  // Kalau buka halaman Pesan, langsung anggap sudah dibaca
+  if(n==='Pesan'){
+    localStorage.setItem('sudahBacaPesan',String(db.pesan.filter(p=>p.dari==='Ortu').length));
+  }
 function nextPage(){if(pageIdx<pages.length-1){pageIdx++;showTab(pages[pageIdx]);}}
 function prevPage(){if(pageIdx>0){pageIdx--;showTab(pages[pageIdx]);}}
 function simpanInfo(){let v=document.getElementById('inputInfo').value.trim();if(!v){alert('Isi dulu infonya, Pak');return;}db.infoSekolah=v;save();renderAll();alert('Info tersimpan, Pak!');}
@@ -107,13 +112,19 @@ function renderAll(){let now=new Date();let hariIndo=["Minggu","Senin","Selasa",
   let c=db.pesan.filter(p=>p.nama===s.nama);
   let terakhir=0;
   if(c.length){
-    let w=c.map(p=>p.waktu||0);
-    terakhir=Math.max(...w);
+    // Kalau pesan lama belum ada waktu, pakai urutan ke-berapa pesan itu
+    c.forEach((p,idx)=>{
+      let w=p.waktu|| (idx+1);
+      if(w>terakhir) terakhir=w;
+    });
   }
   return {s:s,terakhir:terakhir};
 }).sort((a,b)=>b.terakhir-a.terakhir).map(obj=>{
   let s=obj.s;
-  let c=db.pesan.filter(p=>p.nama===s.nama);let isi=c.map(p=>`<div><b>${p.dari}:</b> ${p.isi}</div>`).join('');return `<div class="item"><b>${s.nama}</b> - ${s.kelas}<div style="background:#f0f0f0;padding:8px;margin:6px 0;max-height:120px;overflow:auto">${isi||'Belum ada pesan'}</div><input id="in-${s.nama}" placeholder="Ketik pesan..." style="width:100%;padding:8px"><button onclick="kirimPesan('${s.nama}')" style="width:100%;margin-top:6px">Kirim Pesan</button><button class="wa-btn" onclick="kirimWAChat('${s.nama}')">💬 Lanjut ke WA Ortu</button><button onclick="hapusPesan('${s.nama}')" style="width:100%;margin-top:6px;background:#ffcccc">🗑️ Hapus Chat</button></div>`});document.getElementById('listPesan').innerHTML=pesanList.length?pesanList.join(''):'<p class="small">Belum ada siswa.</p>';}
+  let c=db.pesan.filter(p=>p.nama===s.nama);
+  let isi=c.map(p=>`<div><b>${p.dari}:</b> ${p.isi}</div>`).join('');
+  return `<div class="item"><b>${s.nama}</b> - ${s.kelas}${c.length?` <span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:20px;font-size:12px">${c.length} pesan</span>`:''}<div style="background:#f0f0f0;padding:8px;margin:6px 0;max-height:120px;overflow:auto">${isi||'Belum ada pesan'}</div><input id="in-${s.nama}" placeholder="Ketik pesan..." style="width:100%;padding:8px"><button onclick="kirimPesan('${s.nama}')" style="width:100%;margin-top:6px">Kirim Pesan</button><button class="wa-btn" onclick="kirimWAChat('${s.nama}')">💬 Lanjut ke WA Ortu</button><button onclick="hapusPesan('${s.nama}')" style="width:100%;margin-top:6px;background:#ffcccc">🗑️ Hapus Chat</button></div>`;
+});
 function kirimPesan(nama){
   let inp=document.getElementById('in-'+nama);
   if(!inp||!inp.value.trim())return;
