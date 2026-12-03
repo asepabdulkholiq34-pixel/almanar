@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gudang Virtual Pak Asep</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;padding:0}
+.header{background:#1e3a8a;color:white;padding:20px;text-align:center}
+.header h1{margin:0;font-size:22px}
+.header p{margin:5px 0 0;opacity:.9;font-size:13px}
+.container{padding:15px;max-width:600px;margin:auto}
+.card{background:white;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.card h2{margin:0 0 10px;font-size:18px}
+.btn{display:block;width:100%;padding:12px;border:none;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn-foto{background:#22c55e;color:white}
+.btn-video{background:#ef4444;color:white}
+.btn-html{background:#f59e0b;color:white}
+.list{margin-top:10px}
+.item{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.item a{color:#1e3a8a;font-weight:bold;text-decoration:none;font-size:14px}
+.small{font-size:12px;color:#64748b}
+.search{width:100%;padding:12px;border-radius:8px;border:1px solid #cbd5e1;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>📦 GUDANG VIRTUAL PAK ASEP</h1>
+<p>Semua punya Bapak sendiri - Foto, Video, HTML - Rapi</p>
+</div>
+
+<div class="container">
+<input class="search" id="cari" placeholder="🔍 Cari file... contoh: ulangan, foto keluarga" oninput="tampil()">
+
+<div class="card">
+<h2>📁 Folder Foto</h2>
+<p class="small">Foto keluarga, foto sekolah, foto kegiatan</p>
+<input type="file" id="fileFoto" accept="image/*" hidden onchange="tambah('foto')">
+<button class="btn btn-foto" onclick="document.getElementById('fileFoto').click()">+ Tambah Foto</button>
+<div class="list" id="list-foto"></div>
+</div>
+
+<div class="card">
+<h2>🎬 Folder Video</h2>
+<p class="small">Video sekolah, video kegiatan. Kalau video gede, simpan link Drive di sini.</p>
+<input type="file" id="fileVideo" accept="video/*" hidden onchange="tambah('video')">
+<button class="btn btn-video" onclick="document.getElementById('fileVideo').click()">+ Tambah Video / Link</button>
+<div class="list" id="list-video"></div>
+</div>
+
+<div class="card">
+<h2>💻 Folder HTML</h2>
+<p class="small">File ulangan, MiniGitHub, aplikasi-aplikasi Bapak</p>
+<input type="file" id="fileHtml" accept=".html,.htm" hidden onchange="tambah('html')">
+<button class="btn btn-html" onclick="document.getElementById('fileHtml').click()">+ Tambah File HTML</button>
+<div class="list" id="list-html"></div>
+</div>
+
+<div class="card">
+<h2>🔗 Link Penting Bapak</h2>
+<p><a href="../ulangan-guru/">➡️ Buka Ulangan Guru</a></p>
+<p><a href="../ulangan-siswa/">➡️ Buka Ulangan Siswa</a></p>
+<p><a href="../">➡️ Kembali ke Al Manar</a></p>
+</div>
+<p class="small" style="text-align:center">Gudang Virtual Pak Asep - Versi 1 - Disimpan di HP Bapak</p>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('gudangPakAsep') || '{"foto":[],"video":[],"html":[]}');
+function simpan(){ localStorage.setItem('gudangPakAsep', JSON.stringify(data)); tampil(); }
+function tambah(tipe){
+  let input = document.getElementById(tipe==='foto'?'fileFoto':tipe==='video'?'fileVideo':'fileHtml');
+  let f = input.files[0]; if(!f) return;
+  let reader = new FileReader();
+  reader.onload = function(e){
+    data[tipe].push({nama:f.name, isi:e.target.result, tgl:new Date().toLocaleDateString('id-ID')});
+    simpan(); alert('Berhasil disimpan, Pak! '+f.name);
+  };
+  reader.readAsDataURL(f);
+}
+function hapus(tipe, i){ if(confirm('Hapus file ini, Pak?')){ data[tipe].splice(i,1); simpan(); } }
+function tampil(){
+  let q = document.getElementById('cari').value.toLowerCase();
+  ['foto','video','html'].forEach(tipe=>{
+    let el = document.getElementById('list-'+tipe);
+    el.innerHTML = '';
+    data[tipe].forEach((it,i)=>{
+      if(q && !it.nama.toLowerCase().includes(q)) return;
+      el.innerHTML += `<div class="item"><div><a href="${it.isi}" download="${it.nama}" target="_blank">${it.nama}</a><div class="small">${it.tgl}</div></div><button onclick="hapus('${tipe}',${i})">🗑️</button></div>`;
+    });
+    if(!el.innerHTML) el.innerHTML = '<p class="small">Belum ada file, Pak.</p>';
+  });
+}
+tampil();
+</script>
+</body>
+</html>
