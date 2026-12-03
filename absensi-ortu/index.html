@@ -67,7 +67,12 @@ function isiPilihAnak(){let k=document.getElementById('kelasLogin').value.trim()
 function login(){currentNama=document.getElementById('namaOrtu').value.trim()||'Ortu';currentKelas=document.getElementById('kelasLogin').value;currentAnak=document.getElementById('pilihAnak').value;if(!currentAnak){alert('Belum ada siswa di kelas ini.');return;}let kode=document.getElementById('kodeOrtu').value.trim();if(kode!==db.kodeOrtu){alert('🔒 Kode Ortu salah! Tanya ke Guru via WA, Pak/Bu.');return;}document.getElementById('loginPage').classList.add('hidden');document.getElementById('mainPage').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');pageIdx=0;showTab(pages[0]);renderAll();updateNotif();}
 function logout(){location.reload();}
 let pages=['Absensi','Izin','Pesan','Jadwal','Info'];let pageIdx=0;
-function showTab(n){pageIdx=pages.indexOf(n);pages.forEach(x=>{document.getElementById('page'+x).classList.toggle('hidden',x!==n);});document.getElementById('pageNotif').classList.add('hidden');document.getElementById('btnPrev').style.display=(pageIdx===0)?'none':'block';document.getElementById('btnNext').style.display=(pageIdx===pages.length-1)?'none':'block';}
+function showTab(n){
+  pageIdx=pages.indexOf(n);
+  // Kalau Ortu buka halaman Pesan, notifikasi langsung hilang
+  if(n==='Pesan' && currentAnak){
+    localStorage.setItem('sudahBacaPesanOrtu_'+currentAnak,String(db.pesan.filter(p=>p.nama===currentAnak&&p.dari==='Guru').length));
+  }
 function nextPage(){if(pageIdx<pages.length-1){pageIdx++;showTab(pages[pageIdx]);}}
 function prevPage(){if(pageIdx>0){pageIdx--;showTab(pages[pageIdx]);}}
 function ajukanIzin(){let jenis=document.getElementById('jenisIzin').value;let tgl=document.getElementById('tglIzin').value||new Date().toISOString().slice(0,10);let alasan=document.getElementById('alasanIzin').value.trim()||'-';db.izin.unshift({nama:currentAnak,kelas:currentKelas,jenis:jenis,tanggal:tgl,alasan:alasan,pengaju:currentNama,status:'Menunggu'});save();document.getElementById('alasanIzin').value='';renderAll();alert('Izin terkirim');}
