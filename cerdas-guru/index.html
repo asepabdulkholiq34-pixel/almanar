@@ -18,7 +18,12 @@ table{border-collapse:collapse;width:100%;min-width:520px}th,td{border:1px solid
 .okBox{background:#dcfce7;border:2px solid #16a34a;padding:12px;border-radius:10px;text-align:center;font-weight:700;margin:8px 0}
 .errBox{background:#fee2e2;border:2px solid #dc2626;padding:12px;border-radius:10px;text-align:center;font-weight:700;margin:8px 0}
 .merah{border:2px solid #dc2626!important;background:#fef2f2!important}
-</style></head>
+  </style>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#14532d">
+<link rel="apple-touch-icon" href="./icon-cerdas-cermat-192.png">
+</head>
+  
 <body>
 <div class="header"><h2>🕌 SMKS AL MANAR<br>CERDAS CERMAT • GURU</h2><p>FINAL - PG + Isian • TING Saja • 2 Halaman</p></div>
 <div id="loginGuru" class="card"><h3>👋 Masuk Guru</h3><label>Nama Guru</label><input id="namaGuru" placeholder="Contoh: Pak Oli"><button class="btn" onclick="loginGuru()">Masuk Sebagai Guru</button><p class="small" style="text-align:center"><span id="statusLogin">⏳ Menghubungkan...</span></p></div>
@@ -68,4 +73,9 @@ function getRekap(){let map={};db.jawaban.forEach(j=>{if(!map[j.nama])map[j.nama
 function renderAll(){let s=db.soalAktif;if(s&&s.aktif){let sisa=Math.max(0,Math.floor((s.deadline-Date.now())/1000));document.getElementById('soalJalan').innerHTML='<b>SOAL NO. '+s.no+'</b><br>'+s.pertanyaan+'<br>Kunci: '+s.kunci+' | '+s.kelas+' | Sisa: '+sisa+' detik | Jawaban masuk: '+db.jawaban.filter(j=>j.noSoal===s.no).length;}else{document.getElementById('soalJalan').innerText='Belum ada soal yang jalan.';}let rekap=getRekap();document.getElementById('totalPeserta').innerText=rekap.length;document.getElementById('totalSoal').innerText=db.riwayat.length;let th='<th>Rank</th><th>Nama</th>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<th>Soal '+r.no+'</th>').join('')+'<th>Total</th><th>Rata</th>';let tr=rekap.map(m=>'<tr><td><b>'+m.ranking+'</b></td><td>'+m.nama+'<br><span class="small">'+m.kelas+'</span></td>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<td>'+(m.perSoal[r.no]!==undefined?m.perSoal[r.no]:'-')+'</td>').join('')+'<td><b>'+m.total+'</b></td><td><b>'+m.rata+'</b></td></tr>').join('');document.getElementById('tabelRekap').innerHTML=rekap.length?'<table><tr>'+th+'</tr>'+tr+'</table>':'<p class="small">Belum ada jawaban.</p>';}
 function downloadExcel(){let rekap=getRekap();if(!rekap.length){alert('Belum ada nilai!');return;}let rows=rekap.map(m=>{let o={Ranking:m.ranking,Nama:m.nama,Kelas:m.kelas};db.riwayat.sort((a,b)=>a.no-b.no).forEach(r=>{o['Soal '+r.no]=m.perSoal[r.no]!==undefined?m.perSoal[r.no]:'';});o.Total=m.total;o.Rata=m.rata;return o;});let ws=XLSX.utils.json_to_sheet(rows);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Nilai');XLSX.writeFile(wb,'Nilai_Cerdas_Cermat.xlsx');}
 gantiTipe();setInterval(()=>{if(!document.getElementById('mainGuru').classList.contains('hidden'))renderAll();},1000);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
 </script></body></html>
