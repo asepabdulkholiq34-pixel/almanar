@@ -74,7 +74,8 @@ function downloadExcel(){let rekap=getRekap();if(!rekap.length){alert('Belum ada
 gantiTipe();setInterval(()=>{if(!document.getElementById('mainGuru').classList.contains('hidden'))renderAll();},1000);
 </script>
 <script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=4');
-}
+// serviceWorker dimatikan dulu biar Firebase nyambung
+// if ('serviceWorker' in navigator) {
+//   navigator.serviceWorker.register('./sw.js?v=4');
+// }
 </script></body></html>
