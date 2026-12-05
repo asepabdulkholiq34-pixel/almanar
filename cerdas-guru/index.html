@@ -6,32 +6,31 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#eef2f5}
-.header{background:#166534;color:#fff;text-align:center;padding:16px 12px}.header h2{margin:0;font-size:20px}
-.card{background:#fff;margin:12px;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow-x:auto}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:16px}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f3efe3}
+.header{background:#4a6b57;color:#fdfbf3;text-align:center;padding:16px 12px}.header h2{margin:0;font-size:20px}
+.card{background:#fffdf5;margin:12px;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(90,80,50,.12);border:1px solid #e8e0c8;overflow-x:auto}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8d0b8;border-radius:10px;margin:6px 0;font-size:16px;background:#fffdf5}
 button{padding:13px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer}
-.btn{background:#166534;color:#fff;width:100%;font-size:18px;padding:16px}.btn2{background:#eee}
-.small{font-size:13px;color:#555}.hidden{display:none!important}.flex{display:flex;gap:8px}.flex button{flex:1}
-table{border-collapse:collapse;width:100%;min-width:520px}th,td{border:1px solid #ddd;padding:8px;text-align:center;font-size:13px}th{background:#166534;color:#fff}
-.tabBtn{flex:1;padding:14px;font-size:16px}.tabAktif{background:#166534!important;color:#fff!important}.tabNon{background:#e2e8f0!important;color:#000!important}
-.okBox{background:#dcfce7;border:2px solid #16a34a;padding:12px;border-radius:10px;text-align:center;font-weight:700;margin:8px 0}
-.errBox{background:#fee2e2;border:2px solid #dc2626;padding:12px;border-radius:10px;text-align:center;font-weight:700;margin:8px 0}
-.merah{border:2px solid #dc2626!important;background:#fef2f2!important}
-  </style>
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#14532d">
+.btn{background:#4a6b57;color:#fdfbf3;width:100%;font-size:18px;padding:16px}.btn2{background:#e9e2cf;color:#3d3a2e}
+.small{font-size:13px;color:#6b6550}.hidden{display:none!important}.flex{display:flex;gap:8px}.flex button{flex:1}
+table{border-collapse:collapse;width:100%;min-width:520px}th,td{border:1px solid #d8d0b8;padding:8px;text-align:center;font-size:13px}th{background:#4a6b57;color:#fdfbf3}
+.tabBtn{flex:1;padding:14px;font-size:16px}.tabAktif{background:#4a6b57!important;color:#fdfbf3!important}.tabNon{background:#e9e2cf!important;color:#3d3a2e!important}
+.okBox{background:#e6eee2;border:2px solid #6a9a7a;padding:12px;border-radius:10px;text-align:center;font-weight:700;margin:8px 0;color:#2f4a38}
+.errBox{background:#f3e6df;border:2px solid #c07a65;padding:12px;border-radius:10px;text-align:center;font-weight:700;margin:8px 0;color:#5a2e25}
+.merah{border:2px solid #c07a65!important;background:#fdf2ec!important}
+</style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#4a6b57">
 <link rel="apple-touch-icon" href="./icon-cerdas-cermat-192.png">
 </head>
-  
 <body>
 <div class="header"><h2>🕌 SMKS AL MANAR<br>CERDAS CERMAT • GURU</h2><p>FINAL - PG + Isian • TING Saja • 2 Halaman</p></div>
 <div id="loginGuru" class="card"><h3>👋 Masuk Guru</h3><label>Nama Guru</label><input id="namaGuru" placeholder="Contoh: Pak Oli"><button class="btn" onclick="loginGuru()">Masuk Sebagai Guru</button><p class="small" style="text-align:center"><span id="statusLogin">⏳ Menghubungkan...</span></p></div>
 <div id="mainGuru" class="hidden">
-<div class="card" style="margin-bottom:0"><div class="flex"><button id="tab1Btn" class="tabBtn tabAktif" onclick="pindah(1)">📝 Halaman 1<br>Buat Soal</button><button id="tab2Btn" class="tabBtn tabNon" onclick="pindah(2)">📊 Halaman 2<br>Hasil & Rekap</button></div><p style="text-align:center"><span id="statusFirebase" style="color:#dc2626;font-weight:700">⏳ Menghubungkan...</span> | <b id="haloGuru"></b></p></div>
+<div class="card" style="margin-bottom:0"><div class="flex"><button id="tab1Btn" class="tabBtn tabAktif" onclick="pindah(1)">📝 Halaman 1<br>Buat Soal</button><button id="tab2Btn" class="tabBtn tabNon" onclick="pindah(2)">📊 Halaman 2<br>Hasil & Rekap</button></div><p style="text-align:center"><span id="statusFirebase" style="color:#c07a65;font-weight:700">⏳ Menghubungkan...</span> | <b id="haloGuru"></b></p></div>
 <div id="halaman1">
 <div class="card"><div class="flex"><button class="btn2" onclick="tesTing()">🔔 Tes TING</button><button class="btn2" onclick="logoutGuru()">🚪 KELUAR - Kembali Ke Login</button></div><div class="flex" style="margin-top:8px"><button class="btn2" onclick="resetSemua()">🗑️ Reset Semua</button><button class="btn2" onclick="downloadExcel()">📥 Excel</button></div></div>
-<div class="card"><h3>📝 Buat Soal Baru</h3><div id="pesanKirim"></div><div id="boxSoalAktif" class="hidden" style="background:#eff6ff;padding:12px;border-radius:10px"></div>
+<div class="card"><h3>📝 Buat Soal Baru</h3><div id="pesanKirim"></div><div id="boxSoalAktif" class="hidden" style="background:#eef1e8;padding:12px;border-radius:10px"></div>
 <label>No. Soal</label><input id="noSoal" type="number" value="1"><label>Jenis Soal</label><select id="tipeSoal" onchange="gantiTipe()"><option value="PG">Pilihan Ganda (A-E)</option><option value="Isian">Isian Singkat</option></select><label>Timer (Detik)</label><input id="timerSoal" type="number" value="30">
 <label>Pertanyaan * WAJIB</label><textarea id="pertanyaan" rows="3" placeholder="Contoh: Apa warna bendera Indonesia?"></textarea>
 <div id="boxPG" class="hidden"><label>Jawaban A</label><input id="optA"><label>Jawaban B</label><input id="optB"><label>Jawaban C</label><input id="optC"><label>Jawaban D</label><input id="optD"><label>Jawaban E</label><input id="optE"><label>Kunci PG</label><select id="kunciPG"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
@@ -39,7 +38,7 @@ table{border-collapse:collapse;width:100%;min-width:520px}th,td{border:1px solid
 <label>Kelas</label><select id="kelasSoal"><option>X AKL</option><option>X TKJ</option><option>X TKR</option><option>XI AKL</option><option>XI TKJ</option><option>XI TKR</option><option>XII AKL</option><option>XII TKJ</option><option>XII TKR</option></select>
 <button class="btn" onclick="mulaiSoal()">▶️ MULAI SOAL - KIRIM KE SISWA</button></div>
 <div class="card"><h3>⏱️ Soal Yang Sedang Jalan</h3><div id="soalJalan">Belum ada soal yang jalan.</div><button class="btn2" style="width:100%;margin-top:8px" onclick="tutupSoal()">🛑 TUTUP SOAL</button></div></div>
-<div id="halaman2" class="hidden"><div class="card"><h3>📊 HALAMAN 2 - HASIL & REKAP</h3><div style="background:#dcfce7;padding:12px;border-radius:10px;text-align:center"><b>Peserta: <span id="totalPeserta">0</span> | Soal: <span id="totalSoal">0</span></b></div><button class="btn" style="margin-top:8px" onclick="pindah(1)">⬅️ KEMBALI KE HALAMAN 1</button></div><div class="card"><h3>📊 Tabel Nilai</h3><div id="tabelRekap"></div></div><div class="card"><button class="btn" onclick="downloadExcel()">📥 DOWNLOAD EXCEL</button></div></div>
+<div id="halaman2" class="hidden"><div class="card"><h3>📊 HALAMAN 2 - HASIL & REKAP</h3><div style="background:#e6eee2;padding:12px;border-radius:10px;text-align:center"><b>Peserta: <span id="totalPeserta">0</span> | Soal: <span id="totalSoal">0</span></b></div><button class="btn" style="margin-top:8px" onclick="pindah(1)">⬅️ KEMBALI KE HALAMAN 1</button></div><div class="card"><h3>📊 Tabel Nilai</h3><div id="tabelRekap"></div></div><div class="card"><button class="btn" onclick="downloadExcel()">📥 DOWNLOAD EXCEL</button></div></div>
 </div>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCdAUpkfh9O16OCkHXQRzBckX46nNE1MCE",authDomain:"almanar-v6.firebaseapp.com",databaseURL:"https://almanar-v6-default-rtdb.firebaseio.com",projectId:"almanar-v6",storageBucket:"almanar-v6.firebasestorage.app",messagingSenderId:"344807325677",appId:"1:344807325677:web:6040dadc4d09c81fb3b1e4",measurementId:"G-N847DPXFTV"};
@@ -54,7 +53,7 @@ function loginGuru(){namaGuru=document.getElementById('namaGuru').value.trim();i
 function logoutGuru(){if(!confirm('Keluar dari Guru? Balik ke Login?'))return;document.getElementById('mainGuru').classList.add('hidden');document.getElementById('loginGuru').classList.remove('hidden');document.getElementById('namaGuru').value='';}
 function pindah(no){document.getElementById('halaman1').classList.toggle('hidden',no!==1);document.getElementById('halaman2').classList.toggle('hidden',no!==2);document.getElementById('tab1Btn').className='tabBtn '+(no===1?'tabAktif':'tabNon');document.getElementById('tab2Btn').className='tabBtn '+(no===2?'tabAktif':'tabNon');window.scrollTo({top:0});renderAll();}
 function gantiTipe(){let t=document.getElementById('tipeSoal').value;document.getElementById('boxPG').classList.toggle('hidden',t!=='PG');document.getElementById('boxIsian').classList.toggle('hidden',t!=='Isian');}
-dbRef.on('value',snap=>{let v=snap.val();if(v){db=v;db.jawaban=jadiList(db.jawaban);db.riwayat=jadiList(db.riwayat);}sudahLoad=true;let st=document.getElementById('statusFirebase');let st2=document.getElementById('statusLogin');if(st){st.innerText="✅ Sudah Nyambung Ke Siswa";st.style.color="#16a34a";}if(st2){st2.innerText="✅ Sudah Nyambung";st2.style.color="#16a34a";}if(!document.getElementById('mainGuru').classList.contains('hidden'))renderAll();});
+dbRef.on('value',snap=>{let v=snap.val();if(v){db=v;db.jawaban=jadiList(db.jawaban);db.riwayat=jadiList(db.riwayat);}sudahLoad=true;let st=document.getElementById('statusFirebase');let st2=document.getElementById('statusLogin');if(st){st.innerText="✅ Sudah Nyambung Ke Siswa";st.style.color="#4a6b57";}if(st2){st2.innerText="✅ Sudah Nyambung";st2.style.color="#4a6b57";}if(!document.getElementById('mainGuru').classList.contains('hidden'))renderAll();});
 function save(){if(!sudahLoad)return;dbRef.set(db);}
 function mulaiSoal(){
 let no=parseInt(document.getElementById('noSoal').value)||1;let tipe=document.getElementById('tipeSoal').value;let timer=parseInt(document.getElementById('timerSoal').value)||30;let tanya=document.getElementById('pertanyaan').value.trim();let kelas=document.getElementById('kelasSoal').value;let pesan=document.getElementById('pesanKirim');let boxT=document.getElementById('pertanyaan');
