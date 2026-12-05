@@ -1,0 +1,30 @@
+{
+  "name": "SMKS Al Manar - Cerdas Cermat Guru",
+  "short_name": "Cerdas Guru",
+  "description": "Cerdas Cermat SMKS Al Manar - Untuk Guru",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14532d",
+  "theme_color": "#14532d",
+  "icons": [
+    {
+      "src": "icon-cerdas-cermat-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-cerdas-cermat-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-cerdas-cermat-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
