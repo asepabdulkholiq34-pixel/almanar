@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Bapak</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f0f2f5}
+.header{background:#0082ff;color:white;padding:14px;text-align:center;font-weight:bold;font-size:20px;position:sticky;top:0}
+.header small{display:block;font-weight:normal;font-size:12px;opacity:.9}
+#chat{padding:12px;padding-bottom:110px;max-width:700px;margin:auto}
+.bubble{padding:12px 14px;border-radius:16px;margin:8px 0;max-width:85%;line-height:1.5;font-size:15px;white-space:pre-wrap}
+.me{background:#0082ff;color:white;margin-left:auto;border-bottom-right-radius:4px}
+.ai{background:white;margin-right:auto;border-bottom-left-radius:4px;box-shadow:0 1px 3px #ccc}
+.time{font-size:11px;opacity:.6;margin-top:4px}
+.inputBox{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px;display:flex;gap:8px;border-top:1px solid #ddd}
+input{flex:1;padding:12px;border-radius:20px;border:1px solid #ccc;outline:none;font-size:15px}
+button{border:none;border-radius:50%;width:48px;height:48px;font-size:20px;cursor:pointer}
+#sendBtn{background:#0082ff;color:white}
+#micBtn{background:#eee}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:white;border:1px solid #0082ff;color:#0082ff;padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer}
+#loading{display:none;text-align:center;color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<div class="header">🤖 AI BAPAK<small>Bisa tanya apa aja, kayak Meta - Enteng, Pinter</small></div>
+<div id="chat">
+<div class="bubble ai">Halo, Pak! 👋 Saya AI Bapak. Bapak mau tanya apa? Tanya pelajaran, tani, surat, apa aja bisa, Pak. Ketik di bawah ya, Pak.</div>
+<div class="chips">
+<span class="chip" onclick="tanyaCepat(this)">Kenapa langit biru?</span>
+<span class="chip" onclick="tanyaCepat(this)">Bikinin soal matematika kelas 5</span>
+<span class="chip" onclick="tanyaCepat(this)">Cara nanam cabe biar subur?</span>
+<span class="chip" onclick="tanyaCepat(this)">Bikinin pantun buat anak</span>
+</div>
+</div>
+<div id="loading">AI lagi mikir, Pak... ⏳</div>
+<div class="inputBox">
+<button id="micBtn" onclick="ngomong()">🎤</button>
+<input id="input" placeholder="Tanya apa aja, Pak..." onkeypress="if(event.key==='Enter')kirim()">
+<button id="sendBtn" onclick="kirim()">➤</button>
+</div>
+<script>
+let riwayat = JSON.parse(localStorage.getItem('chat_bapak')||'[]');
+function tampilkan(){
+  let c=document.getElementById('chat');
+  // tampilkan riwayat lama kalau ada
+}
+function tambahBubble(teks, siapa){
+  let c=document.getElementById('chat');
+  let d=document.createElement('div');
+  d.className='bubble '+siapa;
+  d.innerText=teks;
+  c.appendChild(d);
+  window.scrollTo(0,document.body.scrollHeight);
+}
+function tanyaCepat(el){ document.getElementById('input').value=el.innerText; kirim(); }
+async function kirim(){
+  let inp=document.getElementById('input');
+  let tanya=inp.value.trim(); if(!tanya) return;
+  tambahBubble(tanya,'me'); inp.value='';
+  document.getElementById('loading').style.display='block';
+  // Prompt biar jawabannya gampang kayak ngomong sama Bapak
+  let prompt = "Kamu adalah AI Bapak, asisten yang ramah, jawab pake Bahasa Indonesia yang gampang, singkat, jelas, kayak ngomong sama Bapak di Cibarusah. Jangan pake bahasa buku yang susah. Pertanyaan: " + tanya;
+  try{
+    let res = await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt));
+    let jawab = await res.text();
+    document.getElementById('loading').style.display='none';
+    tambahBubble(jawab,'ai');
+    riwayat.push({q:tanya,a:jawab}); localStorage.setItem('chat_bapak',JSON.stringify(riwayat));
+  }catch(e){
+    document.getElementById('loading').style.display='none';
+    tambahBubble('Maaf, Pak. Internetnya lagi lemot, Pak. Coba lagi ya, Pak.','ai');
+  }
+}
+function ngomong(){
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ alert('HP ini belum support ngomong, Pak. Ketik aja, Pak.'); return; }
+  let Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let r = new Rec(); r.lang='id-ID'; r.start();
+  r.onresult=function(e){ document.getElementById('input').value=e.results[0][0].transcript; kirim(); }
+}
+</script>
+</body>
+</html>
