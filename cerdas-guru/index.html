@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SMKS AL MANAR - GURU FINAL</title>
+<title>SMKS AL MANAR - GURU FINAL - FIX ANTI HILANG</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -24,12 +24,12 @@ table{border-collapse:collapse;width:100%;min-width:520px}th,td{border:1px solid
 <link rel="apple-touch-icon" href="./icon-cerdas-cermat-192.png">
 </head>
 <body>
-<div class="header"><h2>🕌 SMKS AL MANAR<br>CERDAS CERMAT • GURU</h2><p>FINAL - PG + Isian • TING Saja • 2 Halaman</p></div>
+<div class="header"><h2>🕌 SMKS AL MANAR<br>CERDAS CERMAT • GURU</h2><p>FINAL - PG + Isian • TING Saja • 2 Halaman • Anti Hilang</p></div>
 <div id="loginGuru" class="card"><h3>👋 Masuk Guru</h3><label>Nama Guru</label><input id="namaGuru" placeholder="Contoh: Pak Oli"><button class="btn" onclick="loginGuru()">Masuk Sebagai Guru</button><p class="small" style="text-align:center"><span id="statusLogin">⏳ Menghubungkan...</span></p></div>
 <div id="mainGuru" class="hidden">
 <div class="card" style="margin-bottom:0"><div class="flex"><button id="tab1Btn" class="tabBtn tabAktif" onclick="pindah(1)">📝 Halaman 1<br>Buat Soal</button><button id="tab2Btn" class="tabBtn tabNon" onclick="pindah(2)">📊 Halaman 2<br>Hasil & Rekap</button></div><p style="text-align:center"><span id="statusFirebase" style="color:#c07a65;font-weight:700">⏳ Menghubungkan...</span> | <b id="haloGuru"></b></p></div>
 <div id="halaman1">
-<div class="card"><div class="flex"><button class="btn2" onclick="tesTing()">🔔 Tes TING</button><button class="btn2" onclick="logoutGuru()">🚪 KELUAR - Kembali Ke Login</button></div><div class="flex" style="margin-top:8px"><button class="btn2" onclick="resetSemua()">🗑️ Reset Semua</button><button class="btn2" onclick="downloadExcel()">📥 Excel</button></div></div>
+<div class="card"><div class="flex"><button class="btn2" onclick="tesTing()">🔔 Tes TING</button><button class="btn2" onclick="logoutGuru()">🚪 KELUAR - Kembali Ke Login</button></div><div class="flex" style="margin-top:8px"><button class="btn2" onclick="downloadExcel()">📥 Excel</button><button class="btn2" style="background:#e6eee2" onclick="backupNilai()">💾 Backup Nilai Dulu</button></div></div>
 <div class="card"><h3>📝 Buat Soal Baru</h3><div id="pesanKirim"></div><div id="boxSoalAktif" class="hidden" style="background:#eef1e8;padding:12px;border-radius:10px"></div>
 <label>No. Soal</label><input id="noSoal" type="number" value="1"><label>Jenis Soal</label><select id="tipeSoal" onchange="gantiTipe()"><option value="PG">Pilihan Ganda (A-E)</option><option value="Isian">Isian Singkat</option></select><label>Timer (Detik)</label><input id="timerSoal" type="number" value="30">
 <label>Pertanyaan * WAJIB</label><textarea id="pertanyaan" rows="3" placeholder="Contoh: Apa warna bendera Indonesia?"></textarea>
@@ -38,7 +38,9 @@ table{border-collapse:collapse;width:100%;min-width:520px}th,td{border:1px solid
 <label>Kelas</label><select id="kelasSoal"><option>X AKL</option><option>X TKJ</option><option>X TKR</option><option>XI AKL</option><option>XI TKJ</option><option>XI TKR</option><option>XII AKL</option><option>XII TKJ</option><option>XII TKR</option></select>
 <button class="btn" onclick="mulaiSoal()">▶️ MULAI SOAL - KIRIM KE SISWA</button></div>
 <div class="card"><h3>⏱️ Soal Yang Sedang Jalan</h3><div id="soalJalan">Belum ada soal yang jalan.</div><button class="btn2" style="width:100%;margin-top:8px" onclick="tutupSoal()">🛑 TUTUP SOAL</button></div></div>
-<div id="halaman2" class="hidden"><div class="card"><h3>📊 HALAMAN 2 - HASIL & REKAP</h3><div style="background:#e6eee2;padding:12px;border-radius:10px;text-align:center"><b>Peserta: <span id="totalPeserta">0</span> | Soal: <span id="totalSoal">0</span></b></div><button class="btn" style="margin-top:8px" onclick="pindah(1)">⬅️ KEMBALI KE HALAMAN 1</button></div><div class="card"><h3>📊 Tabel Nilai</h3><div id="tabelRekap"></div></div><div class="card"><button class="btn" onclick="downloadExcel()">📥 DOWNLOAD EXCEL</button></div></div>
+<div id="halaman2" class="hidden"><div class="card"><h3>📊 HALAMAN 2 - HASIL & REKAP</h3><div style="background:#e6eee2;padding:12px;border-radius:10px;text-align:center"><b>Peserta: <span id="totalPeserta">0</span> | Soal: <span id="totalSoal">0</span></b></div><button class="btn" style="margin-top:8px" onclick="pindah(1)">⬅️ KEMBALI KE HALAMAN 1</button></div><div class="card"><h3>📊 Tabel Nilai</h3><div id="tabelRekap"></div></div><div class="card"><button class="btn" onclick="downloadExcel()">📥 DOWNLOAD EXCEL</button></div>
+<div class="card" style="border:2px solid #c07a65"><h3 style="color:#a33">⚠️ ZONA BAHAYA - JANGAN DIPENCET PAS MAIN</h3><p class="small">Tombol ini ngehapus SEMUA nilai, Pak. Harus ketik HAPUS dulu, Pak. Biar gak kepleset, Pak.</p><button style="width:100%;background:#fff;color:#a33;border:2px solid #c07a65" onclick="resetSemua()">🗑️ Reset Semua - Harus Ketik HAPUS</button></div>
+</div>
 </div>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCdAUpkfh9O16OCkHXQRzBckX46nNE1MCE",authDomain:"almanar-v6.firebaseapp.com",databaseURL:"https://almanar-v6-default-rtdb.firebaseio.com",projectId:"almanar-v6",storageBucket:"almanar-v6.firebasestorage.app",messagingSenderId:"344807325677",appId:"1:344807325677:web:6040dadc4d09c81fb3b1e4",measurementId:"G-N847DPXFTV"};
@@ -54,28 +56,82 @@ function logoutGuru(){if(!confirm('Keluar dari Guru? Balik ke Login?'))return;do
 function pindah(no){document.getElementById('halaman1').classList.toggle('hidden',no!==1);document.getElementById('halaman2').classList.toggle('hidden',no!==2);document.getElementById('tab1Btn').className='tabBtn '+(no===1?'tabAktif':'tabNon');document.getElementById('tab2Btn').className='tabBtn '+(no===2?'tabAktif':'tabNon');window.scrollTo({top:0});renderAll();}
 function gantiTipe(){let t=document.getElementById('tipeSoal').value;document.getElementById('boxPG').classList.toggle('hidden',t!=='PG');document.getElementById('boxIsian').classList.toggle('hidden',t!=='Isian');}
 dbRef.on('value',snap=>{let v=snap.val()||{soalAktif:null,riwayat:[],jawaban:[]};db=v;db.jawaban=jadiList(db.jawaban);db.riwayat=jadiList(db.riwayat);sudahLoad=true;let st=document.getElementById('statusFirebase');let st2=document.getElementById('statusLogin');if(st){st.innerText="✅ Sudah Nyambung Ke Siswa";st.style.color="#4a6b57";}if(st2){st2.innerText="✅ Sudah Nyambung";st2.style.color="#4a6b57";}if(!document.getElementById('mainGuru').classList.contains('hidden'))renderAll();});
-function save(){if(!sudahLoad)return;dbRef.set(db);}
-function mulaiSoal(){
+// FIX: Guru gak boleh pakai set() lagi, Pak. Cuma update soal aja, Pak. Biar jawaban siswa gak ketimpa, Pak.
+async function mulaiSoal(){
 let no=parseInt(document.getElementById('noSoal').value)||1;let tipe=document.getElementById('tipeSoal').value;let timer=parseInt(document.getElementById('timerSoal').value)||30;let tanya=document.getElementById('pertanyaan').value.trim();let kelas=document.getElementById('kelasSoal').value;let pesan=document.getElementById('pesanKirim');let boxT=document.getElementById('pertanyaan');
 if(!tanya){boxT.classList.add('merah');pesan.innerHTML='<div class="errBox">❌ GAGAL! Pertanyaan masih kosong!</div>';alert('Pertanyaan masih kosong, Pak!');return;}boxT.classList.remove('merah');
 let kunci='';let opt={};
 if(tipe==='PG'){opt={A:document.getElementById('optA').value.trim(),B:document.getElementById('optB').value.trim(),C:document.getElementById('optC').value.trim(),D:document.getElementById('optD').value.trim(),E:document.getElementById('optE').value.trim()};kunci=document.getElementById('kunciPG').value;if(!opt.A||!opt.B){pesan.innerHTML='<div class="errBox">❌ GAGAL! Isi minimal A dan B!</div>';alert('Isi minimal A dan B!');return;}}else{kunci=document.getElementById('kunciIsian').value.trim();if(!kunci){pesan.innerHTML='<div class="errBox">❌ GAGAL! Jawaban Benar kosong!</div>';return;}}
-db.soalAktif={no:no,tipe:tipe,pertanyaan:tanya,opt:opt,kunci:kunci,kelas:kelas,deadline:Date.now()+timer*1000,aktif:true,durasi:timer};
-if(!db.riwayat.find(r=>r.no===no))db.riwayat.push({no:no,pertanyaan:tanya,tipe:tipe,kunci:kunci,kelas:kelas});
-save();pesan.innerHTML='<div class="okBox">✅ BERHASIL! Soal No. '+no+' SUDAH TERKIRIM KE SISWA!<br>'+tanya+'</div>';
+let soalBaru={no:no,tipe:tipe,pertanyaan:tanya,opt:opt,kunci:kunci,kelas:kelas,deadline:Date.now()+timer*1000,aktif:true,durasi:timer};
+try{
+  // 1. Update soalAktif aja, Pak. Jangan sentuh jawaban, Pak.
+  await firebase.database().ref('cerdas_cermat_v2/soalAktif').set(soalBaru);
+  // 2. Tambah riwayat kalau belum ada, Pak. Pakai push, bukan nimpa, Pak.
+  let sudahAda = db.riwayat.find(r=>r.no===no);
+  if(!sudahAda){
+    await firebase.database().ref('cerdas_cermat_v2/riwayat').push({no:no,pertanyaan:tanya,tipe:tipe,kunci:kunci,kelas:kelas});
+  }
+}catch(e){ alert('Gagal kirim soal, Pak. Internet lemot. Coba lagi. '+e.message); return; }
+pesan.innerHTML='<div class="okBox">✅ BERHASIL! Soal No. '+no+' SUDAH TERKIRIM KE SISWA!<br>'+tanya+'</div>';
 document.getElementById('boxSoalAktif').classList.remove('hidden');document.getElementById('boxSoalAktif').innerHTML='<b>✅ BARU DIKIRIM:</b><br>No. '+no+' - '+tanya+'<br>Kunci: '+kunci+' | '+kelas;
 bunyiTing();document.getElementById('pertanyaan').value='';
 }
-function tutupSoal(){if(!db.soalAktif){alert('Tidak ada soal yang jalan!');return;}db.soalAktif=null;save();renderAll();}
-function resetSemua(){if(!confirm('Hapus SEMUA nilai dan soal?'))return;db={soalAktif:null,riwayat:[],jawaban:[]};renderAll();dbRef.set(db).then(()=>{alert('Sudah di-reset. Bersih.');}).catch(e=>{alert('Reset gagal: '+e.message);});}
-function getRekap(){let map={};db.jawaban.forEach(j=>{if(!map[j.nama])map[j.nama]={nama:j.nama,kelas:j.kelas,perSoal:{}};});db.riwayat.forEach(r=>{let benar=db.jawaban.filter(j=>j.noSoal===r.no&&j.benar).sort((a,b)=>a.waktu-b.waktu);benar.forEach((j,i)=>{if(map[j.nama])map[j.nama].perSoal[r.no]=hitungNilai(i+1);});db.jawaban.filter(j=>j.noSoal===r.no&&!j.benar).forEach(j=>{if(map[j.nama])map[j.nama].perSoal[r.no]=0;});});Object.values(map).forEach(m=>{let v=Object.values(m.perSoal);m.total=v.reduce((a,b)=>a+b,0);m.rata=v.length?Math.round(m.total/v.length):0;});let arr=Object.values(map).sort((a,b)=>b.total-a.total);arr.forEach((m,i)=>m.ranking=i+1);return arr;}
-function renderAll(){let s=db.soalAktif;if(s&&s.aktif){let sisa=Math.max(0,Math.floor((s.deadline-Date.now())/1000));document.getElementById('soalJalan').innerHTML='<b>SOAL NO. '+s.no+'</b><br>'+s.pertanyaan+'<br>Kunci: '+s.kunci+' | '+s.kelas+' | Sisa: '+sisa+' detik | Jawaban masuk: '+db.jawaban.filter(j=>j.noSoal===s.no).length;}else{document.getElementById('soalJalan').innerText='Belum ada soal yang jalan.';}let rekap=getRekap();document.getElementById('totalPeserta').innerText=rekap.length;document.getElementById('totalSoal').innerText=db.riwayat.length;let th='<th>Rank</th><th>Nama</th>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<th>Soal '+r.no+'</th>').join('')+'<th>Total</th><th>Rata</th>';let tr=rekap.map(m=>'<tr><td><b>'+m.ranking+'</b></td><td>'+m.nama+'<br><span class="small">'+m.kelas+'</span></td>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<td>'+(m.perSoal[r.no]!==undefined?m.perSoal[r.no]:'-')+'</td>').join('')+'<td><b>'+m.total+'</b></td><td><b>'+m.rata+'</b></td></tr>').join('');document.getElementById('tabelRekap').innerHTML=rekap.length?'<table><tr>'+th+'</tr>'+tr+'</table>':'<p class="small">Belum ada jawaban.</p>';}
+async function tutupSoal(){
+  if(!db.soalAktif){alert('Tidak ada soal yang jalan!');return;}
+  // Cuma hapus soalAktif, Pak. Jangan sentuh jawaban, Pak.
+  await firebase.database().ref('cerdas_cermat_v2/soalAktif').remove();
+  renderAll();
+}
+function backupNilai(){
+  // Simpan cadangan di HP Bapak, Pak. Biar kalau kehapus, masih ada, Pak.
+  try{
+    localStorage.setItem('backup_cerdas_'+Date.now(), JSON.stringify({waktu:new Date().toLocaleString('id-ID'), db:db}));
+    alert('✅ BERHASIL BACKUP, PAK!\nNilai udah disimpen di HP Bapak, Pak. Aman, Pak.');
+  }catch(e){ alert('Backup gagal, Pak. Coba download Excel aja, Pak.'); }
+}
+function resetSemua(){
+  // Kunci 2 lapis, Pak. Biar gak kepleset, Pak.
+  let ketik = prompt('⚠️ BAHAYA, PAK!\nIni akan HAPUS SEMUA nilai dan soal, Pak.\n\nKalau Bapak YAKIN, ketik: HAPUS\nKalau ragu, pencet Batal, Pak.');
+  if(ketik !== 'HAPUS'){ alert('Batal, Pak. Aman. Nilai gak jadi dihapus, Pak.'); return; }
+  if(!confirm('YAKIN BANGET, PAK? Nilai '+db.jawaban.length+' jawaban akan hilang semua, Pak. Udah Backup / Download Excel belum, Pak?')){
+    return;
+  }
+  // Backup otomatis dulu sebelum hapus, Pak.
+  backupNilai();
+  firebase.database().ref('cerdas_cermat_v2').set({soalAktif:null,riwayat:[],jawaban:[]}).then(()=>{alert('Sudah di-reset. Bersih.');}).catch(e=>{alert('Reset gagal: '+e.message);});
+}
+function getRekap(){
+  // FIX: Kelompokkan pakai KTP (idSiswa), Pak. Bukan nama lagi, Pak.
+  let map={};
+  db.jawaban.forEach(j=>{
+    let kunci=j.idSiswa || ('NAMA-'+j.nama+'-'+j.kelas);
+    if(!map[kunci])map[kunci]={nama:j.nama,kelas:j.kelas,idSiswa:kunci,perSoal:{}};
+  });
+  db.riwayat.forEach(r=>{
+    let benar=db.jawaban.filter(j=>j.noSoal===r.no&&j.benar).sort((a,b)=>a.waktu-b.waktu);
+    benar.forEach((j,i)=>{
+      let kunci=j.idSiswa || ('NAMA-'+j.nama+'-'+j.kelas);
+      if(map[kunci])map[kunci].perSoal[r.no]=hitungNilai(i+1);
+    });
+    db.jawaban.filter(j=>j.noSoal===r.no&&!j.benar).forEach(j=>{
+      let kunci=j.idSiswa || ('NAMA-'+j.nama+'-'+j.kelas);
+      if(map[kunci])map[kunci].perSoal[r.no]=0;
+    });
+  });
+  Object.values(map).forEach(m=>{let v=Object.values(m.perSoal);m.total=v.reduce((a,b)=>a+b,0);m.rata=v.length?Math.round(m.total/v.length):0;});
+  let arr=Object.values(map).sort((a,b)=>b.total-a.total);arr.forEach((m,i)=>m.ranking=i+1);return arr;
+}
+function renderAll(){
+  let s=db.soalAktif;
+  if(s&&s.aktif){let sisa=Math.max(0,Math.floor((s.deadline-Date.now())/1000));document.getElementById('soalJalan').innerHTML='<b>SOAL NO. '+s.no+'</b><br>'+s.pertanyaan+'<br>Kunci: '+s.kunci+' | '+s.kelas+' | Sisa: '+sisa+' detik | Jawaban masuk: '+db.jawaban.filter(j=>j.noSoal===s.no).length;}else{document.getElementById('soalJalan').innerText='Belum ada soal yang jalan.';}
+  let rekap=getRekap();document.getElementById('totalPeserta').innerText=rekap.length;document.getElementById('totalSoal').innerText=db.riwayat.length;
+  let th='<th>Rank</th><th>Nama</th>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<th>Soal '+r.no+'</th>').join('')+'<th>Total</th><th>Rata</th>';
+  let tr=rekap.map(m=>'<tr><td><b>'+m.ranking+'</b></td><td>'+m.nama+'<br><span class="small">'+m.kelas+'</span></td>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<td>'+(m.perSoal[r.no]!==undefined?m.perSoal[r.no]:'-')+'</td>').join('')+'<td><b>'+m.total+'</b></td><td><b>'+m.rata+'</b></td></tr>').join('');
+  document.getElementById('tabelRekap').innerHTML=rekap.length?'<table><tr>'+th+'</tr>'+tr+'</table>':'<p class="small">Belum ada jawaban.</p>';
+}
 function downloadExcel(){let rekap=getRekap();if(!rekap.length){alert('Belum ada nilai!');return;}let rows=rekap.map(m=>{let o={Ranking:m.ranking,Nama:m.nama,Kelas:m.kelas};db.riwayat.sort((a,b)=>a.no-b.no).forEach(r=>{o['Soal '+r.no]=m.perSoal[r.no]!==undefined?m.perSoal[r.no]:'';});o.Total=m.total;o.Rata=m.rata;return o;});let ws=XLSX.utils.json_to_sheet(rows);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Nilai');XLSX.writeFile(wb,'Nilai_Cerdas_Cermat.xlsx');}
 gantiTipe();setInterval(()=>{if(!document.getElementById('mainGuru').classList.contains('hidden'))renderAll();},1000);
 </script>
 <script>
 // serviceWorker dimatikan dulu biar Firebase nyambung
-// if ('serviceWorker' in navigator) {
-//   navigator.serviceWorker.register('./sw.js?v=4');
-// }
 </script></body></html>
