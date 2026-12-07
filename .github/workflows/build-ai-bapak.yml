@@ -1,0 +1,38 @@
+name: Build AI Bapak APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install and Build Android
+        run: |
+          cd ai-bapak
+          npm install
+          mkdir -p www
+          cp index.html www/ 2>/dev/null || true
+          npx cap add android || true
+          npx cap sync android
+      - name: Tambah Izin Mic dan Internet
+        run: |
+          cd ai-bapak
+          grep -q RECORD_AUDIO android/app/src/main/AndroidManifest.xml || sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>/' android/app/src/main/AndroidManifest.xml || true
+          grep -i AUDIO android/app/src/main/AndroidManifest.xml || echo "BELUM KETEMU"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-bapak-apk
+          path: ai-bapak/android/app/build/outputs/apk/debug/app-debug.apk
