@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SMKS AL MANAR - SISWA FINAL</title>
+<title>SMKS AL MANAR - SISWA FINAL - FIX ANTI TABRAK</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
@@ -19,10 +19,10 @@ table{border-collapse:collapse;width:100%;min-width:500px}th,td{border:1px solid
 .tabBtn{flex:1;padding:14px;font-size:16px}.tabAktif{background:#1e40af!important;color:#fff!important}.tabNon{background:#e2e8f0!important;color:#000!important}
 </style></head>
 <body>
-<div class="header"><h2>🕌 SMKS AL MANAR<br>CERDAS CERMAT • SISWA</h2><p>FINAL - Cepat + Benar = 100 | Mentok 60</p></div>
+<div class="header"><h2>🕌 SMKS AL MANAR<br>CERDAS CERMAT • SISWA</h2><p>FINAL - Cepat + Benar = 100 | Mentok 60 | Anti Tabrak</p></div>
 <div id="loginPage" class="card"><h3>👋 Masuk Siswa</h3><label>Nama Lengkap</label><input id="namaSiswa" placeholder="Nama Lengkap"><label>Kelas</label><select id="kelasSiswa"><option>X AKL</option><option>X TKJ</option><option>X TKR</option><option>XI AKL</option><option>XI TKJ</option><option>XI TKR</option><option>XII AKL</option><option>XII TKJ</option><option>XII TKR</option></select><button class="btn" onclick="login()">Masuk</button><p class="small" style="text-align:center"><span id="statusFirebase" style="color:#dc2626">⏳ Menghubungkan...</span></p><button class="btn2" style="width:100%;margin-top:8px" onclick="tesSuara()">🔊 Tes Suara Dulu</button></div>
 <div id="mainPage" class="hidden">
-<div class="card" style="margin-bottom:0"><div class="flex"><button id="tab1Btn" class="tabBtn tabAktif" onclick="pindah(1)">❓ Halaman 1<br>Jawab Soal</button><button id="tab2Btn" class="tabBtn tabNon" onclick="pindah(2)">🏆 Halaman 2<br>Hasil & Klasemen</button></div><p style="text-align:center"><span id="statusMain" style="font-weight:700;color:#dc2626">⏳ Menghubungkan...</span></p><button class="btn2" style="width:100%" onclick="logoutSiswa()">🚪 KELUAR - Ganti Nama</button></div>
+<div class="card" style="margin-bottom:0"><div class="flex"><button id="tab1Btn" class="tabBtn tabAktif" onclick="pindah(1)">❓ Halaman 1<br>Jawab Soal</button><button id="tab2Btn" class="tabBtn tabNon" onclick="pindah(2)">🏆 Halaman 2<br>Hasil & Klasemen</button></div><p style="text-align:center"><span id="statusMain" style="font-weight:700;color:#dc2626">⏳ Menghubungkan...</span></p><p style="text-align:center" class="small">Kode Kamu: <b id="kodeSayaTxt">-</b><br>Kalau pinjem HP, WAJIB pencet KELUAR dulu ya!</p><button class="btn2" style="width:100%" onclick="logoutSiswa()">🚪 KELUAR - Ganti Nama / Kasih Ke Teman</button></div>
 <div id="halaman1"><div class="card"><b id="haloNama">Halo</b><br><span class="small" id="haloKelas"></span><button id="btnSuara" style="width:100%;margin-top:8px;background:#16a34a;color:#fff" onclick="toggleSuara()">🔊 Suara: ON</button></div>
 <div class="card"><h3 id="judulSoal">Menunggu Soal...</h3><div id="timerSiswa" class="timerBox hidden">⏰ 30</div><div id="boxSoal" class="soalBox">Guru belum mulai soal, tunggu ya...</div><div id="areaPG"></div><div id="areaIsian" class="hidden"><input id="jawabanIsian" placeholder="Ketik jawaban..."><button class="btn" style="background:#16a34a;font-size:18px;padding:16px" onclick="kirimIsian()">🚀 KIRIM JAWABAN</button></div><div id="sudahJawab" class="hidden" style="text-align:center;font-weight:700;background:#dcfce7;padding:12px;border-radius:10px;margin-top:8px">✅ Jawabanmu sudah terkirim!</div><p id="hasilSaya" style="text-align:center;font-weight:700;font-size:18px"></p><button class="btn" onclick="pindah(2)">🏆 LIHAT NILAI DI HALAMAN 2 ➡️</button></div></div>
 <div id="halaman2" class="hidden"><div class="card"><h3>🏆 HALAMAN 2 - HASIL SAYA</h3><div style="background:#dcfce7;padding:12px;border-radius:10px;text-align:center"><b style="font-size:20px">Total: <span id="totalSaya">0</span> | Rata: <span id="rataSaya">0</span> | Rank: <span id="rankSaya">-</span></b></div><button class="btn" style="margin-top:8px" onclick="pindah(1)">⬅️ KEMBALI KE HALAMAN 1</button></div><div class="card"><h3>📊 Nilai Saya Per Soal</h3><div id="nilaiSayaPerSoal"></div></div><div class="card"><h3>🏆 Klasemen</h3><div id="tabelKlasemen"></div></div></div>
@@ -32,6 +32,14 @@ const firebaseConfig={apiKey:"AIzaSyCdAUpkfh9O16OCkHXQRzBckX46nNE1MCE",authDomai
 firebase.initializeApp(firebaseConfig);
 const dbRef=firebase.database().ref('cerdas_cermat_v2');
 let db={soalAktif:null,riwayat:[],jawaban:[]};let sudahLoad=false;let nama='',kelas='';let suaraOn=true;
+// ===== FIX 1: KTP SISWA - KODE UNIK, PAK =====
+let idSiswa = sessionStorage.getItem('idSiswa_cerdas') || '';
+let sudahKirimDiHPIni = {}; // biar tombol gak bisa dipencet 2x, Pak
+function buatIdBaru(){
+  idSiswa = 'SIS-' + Date.now() + '-' + Math.floor(Math.random()*10000);
+  sessionStorage.setItem('idSiswa_cerdas', idSiswa);
+  return idSiswa;
+}
 function jadiList(d){if(!d)return[];if(Array.isArray(d))return d.filter(Boolean);return Object.values(d).filter(Boolean);}
 function hitungNilai(u){if(u===1)return 100;if(u===2)return 95;if(u===3)return 93;let n=90-(u-4)*2;return n<60?60:n;}
 function norm(s){return String(s||'').toLowerCase().trim().replace(/\s+/g,' ');}
@@ -43,14 +51,118 @@ function bicara(t){if(!suaraOn)return;try{if(!('speechSynthesis' in window))retu
 function tesSuara(){bicara('Tes suara. Jawaban kamu benar. Nilai kamu seratus.');bunyiBenar();alert('Sudah bunyi?');}
 function toggleSuara(){suaraOn=!suaraOn;let b=document.getElementById('btnSuara');b.innerText=suaraOn?'🔊 Suara: ON':'🔇 Suara: OFF';b.style.background=suaraOn?'#16a34a':'#eee';b.style.color=suaraOn?'#fff':'#000';if(suaraOn)bicara('Suara diaktifkan.');else window.speechSynthesis.cancel();}
 function pindah(no){document.getElementById('halaman1').classList.toggle('hidden',no!==1);document.getElementById('halaman2').classList.toggle('hidden',no!==2);document.getElementById('tab1Btn').className='tabBtn '+(no===1?'tabAktif':'tabNon');document.getElementById('tab2Btn').className='tabBtn '+(no===2?'tabAktif':'tabNon');window.scrollTo({top:0});renderAll();}
-function logoutSiswa(){if(!confirm('Keluar? Balik ke Login?'))return;document.getElementById('mainPage').classList.add('hidden');document.getElementById('loginPage').classList.remove('hidden');document.getElementById('namaSiswa').value='';nama='';}
+function logoutSiswa(){
+  if(!confirm('Keluar? Balik ke Login? Nanti temenmu bisa login pakai HP ini, Pak. Nilai kamu AMAN di server, Pak. Gak hilang.'))return;
+  // Hapus KTP-nya, Pak. Biar orang berikutnya dapet KTP baru, Pak.
+  sessionStorage.removeItem('idSiswa_cerdas');
+  idSiswa='';
+  sudahKirimDiHPIni={};
+  document.getElementById('mainPage').classList.add('hidden');
+  document.getElementById('loginPage').classList.remove('hidden');
+  document.getElementById('namaSiswa').value='';
+  nama='';
+}
 dbRef.on('value',snap=>{let v=snap.val();if(v){db=v;db.jawaban=jadiList(db.jawaban);db.riwayat=jadiList(db.riwayat);}sudahLoad=true;let st=document.getElementById('statusFirebase');let st2=document.getElementById('statusMain');if(st){st.innerText="✅ Sudah Nyambung";st.style.color="#16a34a";}if(st2){st2.innerText="✅ Sudah Nyambung Ke Guru";st2.style.color="#16a34a";}if(!document.getElementById('mainPage').classList.contains('hidden'))renderAll();});
-function save(){if(!sudahLoad)return;dbRef.set(db);}
-function login(){nama=document.getElementById('namaSiswa').value.trim();kelas=document.getElementById('kelasSiswa').value;if(!nama){alert('Isi nama dulu!');return;}document.getElementById('loginPage').classList.add('hidden');document.getElementById('mainPage').classList.remove('hidden');document.getElementById('haloNama').innerText='Halo, '+nama;document.getElementById('haloKelas').innerText='Kelas: '+kelas;bicara('Halo '+nama+'. Selamat datang.');renderAll();}
+// FIX 2: GAK PAKAI set() LAGI, PAK. PAKAI push() - BIAR GAK NIMPA, PAK.
+function saveJawabanBaru(objJawaban){
+  // Ini nambah data, Pak. Bukan nimpa semua, Pak. Jadi 30 anak barengan pun aman, Pak.
+  return firebase.database().ref('cerdas_cermat_v2/jawaban').push(objJawaban);
+}
+function login(){
+  nama=document.getElementById('namaSiswa').value.trim();
+  kelas=document.getElementById('kelasSiswa').value;
+  if(!nama){alert('Isi nama dulu!');return;}
+  // Bikin KTP baru tiap login, Pak.
+  buatIdBaru();
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('mainPage').classList.remove('hidden');
+  document.getElementById('haloNama').innerText='Halo, '+nama;
+  document.getElementById('haloKelas').innerText='Kelas: '+kelas;
+  document.getElementById('kodeSayaTxt').innerText=idSiswa;
+  bicara('Halo '+nama+'. Selamat datang.');
+  renderAll();
+}
 function cekTimer(){if(!db.soalAktif||!db.soalAktif.aktif)return false;return Date.now()<=db.soalAktif.deadline;}
-function kirimPG(pil){if(!cekTimer()){alert('Waktu habis!');return;}let s=db.soalAktif;if(db.jawaban.find(j=>j.nama===nama&&j.noSoal===s.no)){alert('Kamu sudah jawab!');return;}let benar=pil===s.kunci;db.jawaban.push({nama:nama,kelas:kelas,noSoal:s.no,jawaban:pil,benar:benar,waktu:Date.now()});save();if(benar){let l=db.jawaban.filter(j=>j.noSoal===s.no&&j.benar).sort((a,b)=>a.waktu-b.waktu);let u=l.findIndex(j=>j.nama===nama)+1;bunyiBenar();setTimeout(()=>bicara('Jawaban kamu benar! Nilai kamu '+angkaKeKata(hitungNilai(u))+'!'),300);}else{bunyiSalah();setTimeout(()=>bicara('Jawaban kamu salah! Nilai kamu nol!'),300);}renderAll();}
-function kirimIsian(){if(!cekTimer()){alert('Waktu habis!');return;}let j=document.getElementById('jawabanIsian').value.trim();if(!j){alert('Isi jawaban dulu!');return;}let s=db.soalAktif;if(db.jawaban.find(x=>x.nama===nama&&x.noSoal===s.no)){alert('Kamu sudah jawab!');return;}let benar=cekBenarIsian(j,s.kunci);db.jawaban.push({nama:nama,kelas:kelas,noSoal:s.no,jawaban:j,benar:benar,waktu:Date.now()});save();document.getElementById('jawabanIsian').value='';if(benar){let l=db.jawaban.filter(x=>x.noSoal===s.no&&x.benar).sort((a,b)=>a.waktu-b.waktu);let u=l.findIndex(x=>x.nama===nama)+1;bunyiBenar();setTimeout(()=>bicara('Jawaban kamu benar! Nilai kamu '+angkaKeKata(hitungNilai(u))+'!'),300);}else{bunyiSalah();setTimeout(()=>bicara('Jawaban kamu salah!'),300);}renderAll();}
-function getRekap(){let map={};db.jawaban.forEach(j=>{if(!map[j.nama])map[j.nama]={nama:j.nama,kelas:j.kelas,perSoal:{},jawabPerSoal:{}};});db.riwayat.forEach(r=>{let benar=db.jawaban.filter(j=>j.noSoal===r.no&&j.benar).sort((a,b)=>a.waktu-b.waktu);benar.forEach((j,i)=>{if(map[j.nama]){map[j.nama].perSoal[r.no]=hitungNilai(i+1);map[j.nama].jawabPerSoal[r.no]=j.jawaban;}});db.jawaban.filter(j=>j.noSoal===r.no&&!j.benar).forEach(j=>{if(map[j.nama]){map[j.nama].perSoal[r.no]=0;map[j.nama].jawabPerSoal[r.no]=j.jawaban;}});});Object.values(map).forEach(m=>{let v=Object.values(m.perSoal);m.total=v.reduce((a,b)=>a+b,0);m.rata=v.length?Math.round(m.total/v.length):0;});let arr=Object.values(map).sort((a,b)=>b.total-a.total);arr.forEach((m,i)=>m.ranking=i+1);return arr;}
-function renderAll(){if(!document.getElementById('loginPage').classList.contains('hidden'))return;let s=db.soalAktif;if(!s||!s.aktif){document.getElementById('judulSoal').innerText='Menunggu Soal...';document.getElementById('boxSoal').innerText='Guru belum mulai soal / soal sudah ditutup.';document.getElementById('areaPG').innerHTML='';document.getElementById('areaIsian').classList.add('hidden');document.getElementById('timerSiswa').classList.add('hidden');document.getElementById('sudahJawab').classList.add('hidden');}else{let sisa=Math.max(0,Math.floor((s.deadline-Date.now())/1000));document.getElementById('judulSoal').innerText='SOAL NO. '+s.no+' - '+(s.tipe==='PG'?'Pilihan Ganda':'Isian Singkat')+' - '+s.kelas;document.getElementById('boxSoal').innerText=s.pertanyaan;document.getElementById('timerSiswa').classList.remove('hidden');document.getElementById('timerSiswa').innerText=sisa>0?('⏰ SISA '+sisa+' DETIK - CEPETAN!'):'⏰ WAKTU HABIS!';let sudah=db.jawaban.find(j=>j.nama===nama&&j.noSoal===s.no);if(sudah||sisa<=0){document.getElementById('areaPG').innerHTML='';document.getElementById('areaIsian').classList.add('hidden');document.getElementById('sudahJawab').classList.toggle('hidden',!sudah);}else{if(s.tipe==='PG'){document.getElementById('areaIsian').classList.add('hidden');document.getElementById('areaPG').innerHTML=['A','B','C','D','E'].filter(k=>s.opt&&s.opt[k]).map(k=>`<button class="optBtn" onclick="kirimPG('${k}')">${k}. ${s.opt[k]}</button>`).join('');}else{document.getElementById('areaPG').innerHTML='';document.getElementById('areaIsian').classList.remove('hidden');}document.getElementById('sudahJawab').classList.add('hidden');}let saya=db.jawaban.find(j=>j.nama===nama&&j.noSoal===s.no);if(saya){if(!saya.benar){document.getElementById('hasilSaya').innerHTML='❌ SALAH - Nilai 0';}else{let l=db.jawaban.filter(j=>j.noSoal===s.no&&j.benar).sort((a,b)=>a.waktu-b.waktu);let u=l.findIndex(j=>j.nama===nama)+1;document.getElementById('hasilSaya').innerHTML='✅ BENAR! Kamu Juara #'+u+' - Nilai: '+hitungNilai(u);} }else{document.getElementById('hasilSaya').innerHTML='';}}let rekap=getRekap();let sr=rekap.find(r=>r.nama===nama);document.getElementById('totalSaya').innerText=sr?sr.total:0;document.getElementById('rataSaya').innerText=sr?sr.rata:0;document.getElementById('rankSaya').innerText=sr?('Juara '+sr.ranking):'-';document.getElementById('nilaiSayaPerSoal').innerHTML=sr?'<table><tr><th>Soal</th><th>Pertanyaan</th><th>Jawaban Kamu</th><th>Nilai</th></tr>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<tr><td>Soal '+r.no+'</td><td style="text-align:left">'+r.pertanyaan+'</td><td><b>'+(sr.jawabPerSoal[r.no]!==undefined?sr.jawabPerSoal[r.no]:'-')+'</b></td><td><b>'+(sr.perSoal[r.no]!==undefined?sr.perSoal[r.no]:'-')+'</b></td></tr>').join('')+'</table>':'<p class="small">Belum ada nilai.</p>';let th='<th>Rank</th><th>Nama</th>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<th>Soal '+r.no+'</th>').join('')+'<th>Total</th><th>Rata</th>';let tr=rekap.map((m)=>'<tr><td><b>'+m.ranking+'</b></td><td>'+m.nama+(m.nama===nama?' ← KAMU':'')+'<br><span class="small">'+m.kelas+'</span></td>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<td>'+(m.perSoal[r.no]!==undefined?m.perSoal[r.no]:'-')+'</td>').join('')+'<td><b>'+m.total+'</b></td><td><b>'+m.rata+'</b></td></tr>').join('');document.getElementById('tabelKlasemen').innerHTML=rekap.length?'<table><tr>'+th+'</tr>'+tr+'</table>':'<p class="small">Belum ada nilai.</p>';}
+// Cek udah jawab pakai KTP, Pak. Bukan nama lagi, Pak.
+function sudahJawabSoalIni(noSoal){
+  return db.jawaban.find(j=>j.idSiswa===idSiswa && j.noSoal===noSoal);
+}
+async function kirimPG(pil){
+  if(!cekTimer()){alert('Waktu habis!');return;}
+  let s=db.soalAktif;
+  if(sudahKirimDiHPIni[s.no]) return; // cegah pencet 2x, Pak
+  if(sudahJawabSoalIni(s.no)){alert('Kamu sudah jawab!');return;}
+  sudahKirimDiHPIni[s.no]=true;
+  let benar=pil===s.kunci;
+  let data={idSiswa:idSiswa,nama:nama,kelas:kelas,noSoal:s.no,jawaban:pil,benar:benar,waktu:Date.now()};
+  try{ await saveJawabanBaru(data); }catch(e){ sudahKirimDiHPIni[s.no]=false; alert('Internet lemot, Pak. Coba lagi.'); return; }
+  if(benar){let l=db.jawaban.filter(j=>j.noSoal===s.no&&j.benar).sort((a,b)=>a.waktu-b.waktu);let u=l.findIndex(j=>j.idSiswa===idSiswa)+1;bunyiBenar();setTimeout(()=>bicara('Jawaban kamu benar! Nilai kamu '+angkaKeKata(hitungNilai(u))+'!'),300);}else{bunyiSalah();setTimeout(()=>bicara('Jawaban kamu salah! Nilai kamu nol!'),300);}renderAll();
+}
+async function kirimIsian(){
+  if(!cekTimer()){alert('Waktu habis!');return;}
+  let j=document.getElementById('jawabanIsian').value.trim();if(!j){alert('Isi jawaban dulu!');return;}
+  let s=db.soalAktif;
+  if(sudahKirimDiHPIni[s.no]) return;
+  if(sudahJawabSoalIni(s.no)){alert('Kamu sudah jawab!');return;}
+  sudahKirimDiHPIni[s.no]=true;
+  let benar=cekBenarIsian(j,s.kunci);
+  let data={idSiswa:idSiswa,nama:nama,kelas:kelas,noSoal:s.no,jawaban:j,benar:benar,waktu:Date.now()};
+  try{ await saveJawabanBaru(data); }catch(e){ sudahKirimDiHPIni[s.no]=false; alert('Internet lemot, Pak. Coba lagi.'); return; }
+  document.getElementById('jawabanIsian').value='';
+  if(benar){let l=db.jawaban.filter(x=>x.noSoal===s.no&&x.benar).sort((a,b)=>a.waktu-b.waktu);let u=l.findIndex(x=>x.idSiswa===idSiswa)+1;bunyiBenar();setTimeout(()=>bicara('Jawaban kamu benar! Nilai kamu '+angkaKeKata(hitungNilai(u))+'!'),300);}else{bunyiSalah();setTimeout(()=>bicara('Jawaban kamu salah!'),300);}renderAll();
+}
+function getRekap(){
+  // Kelompokkan pakai KTP, Pak. Bukan nama, Pak. Jadi Ahmad 1 sama Ahmad 2 beda, Pak.
+  let map={};
+  db.jawaban.forEach(j=>{
+    let kunci=j.idSiswa || ('NAMA-'+j.nama+'-'+j.kelas); // buat data lama yang belum ada KTP, Pak
+    if(!map[kunci])map[kunci]={nama:j.nama,kelas:j.kelas,idSiswa:kunci,perSoal:{},jawabPerSoal:{}};
+  });
+  db.riwayat.forEach(r=>{
+    let benar=db.jawaban.filter(j=>j.noSoal===r.no&&j.benar).sort((a,b)=>a.waktu-b.waktu);
+    benar.forEach((j,i)=>{
+      let kunci=j.idSiswa || ('NAMA-'+j.nama+'-'+j.kelas);
+      if(map[kunci]){map[kunci].perSoal[r.no]=hitungNilai(i+1);map[kunci].jawabPerSoal[r.no]=j.jawaban;}
+    });
+    db.jawaban.filter(j=>j.noSoal===r.no&&!j.benar).forEach(j=>{
+      let kunci=j.idSiswa || ('NAMA-'+j.nama+'-'+j.kelas);
+      if(map[kunci]){map[kunci].perSoal[r.no]=0;map[kunci].jawabPerSoal[r.no]=j.jawaban;}
+    });
+  });
+  Object.values(map).forEach(m=>{let v=Object.values(m.perSoal);m.total=v.reduce((a,b)=>a+b,0);m.rata=v.length?Math.round(m.total/v.length):0;});
+  let arr=Object.values(map).sort((a,b)=>b.total-a.total);arr.forEach((m,i)=>m.ranking=i+1);return arr;
+}
+function renderAll(){
+  if(!document.getElementById('loginPage').classList.contains('hidden'))return;
+  let s=db.soalAktif;
+  if(!s||!s.aktif){
+    document.getElementById('judulSoal').innerText='Menunggu Soal...';document.getElementById('boxSoal').innerText='Guru belum mulai soal / soal sudah ditutup.';document.getElementById('areaPG').innerHTML='';document.getElementById('areaIsian').classList.add('hidden');document.getElementById('timerSiswa').classList.add('hidden');document.getElementById('sudahJawab').classList.add('hidden');
+  }else{
+    let sisa=Math.max(0,Math.floor((s.deadline-Date.now())/1000));
+    document.getElementById('judulSoal').innerText='SOAL NO. '+s.no+' - '+(s.tipe==='PG'?'Pilihan Ganda':'Isian Singkat')+' - '+s.kelas;
+    document.getElementById('boxSoal').innerText=s.pertanyaan;
+    document.getElementById('timerSiswa').classList.remove('hidden');
+    document.getElementById('timerSiswa').innerText=sisa>0?('⏰ SISA '+sisa+' DETIK - CEPETAN!'):'⏰ WAKTU HABIS!';
+    let sudah=sudahJawabSoalIni(s.no);
+    if(sudah||sisa<=0){document.getElementById('areaPG').innerHTML='';document.getElementById('areaIsian').classList.add('hidden');document.getElementById('sudahJawab').classList.toggle('hidden',!sudah);}
+    else{
+      if(s.tipe==='PG'){document.getElementById('areaIsian').classList.add('hidden');document.getElementById('areaPG').innerHTML=['A','B','C','D','E'].filter(k=>s.opt&&s.opt[k]).map(k=>`<button class="optBtn" onclick="kirimPG('${k}')">${k}. ${s.opt[k]}</button>`).join('');}
+      else{document.getElementById('areaPG').innerHTML='';document.getElementById('areaIsian').classList.remove('hidden');}
+      document.getElementById('sudahJawab').classList.add('hidden');
+    }
+    let saya=sudahJawabSoalIni(s.no);
+    if(saya){
+      if(!saya.benar){document.getElementById('hasilSaya').innerHTML='❌ SALAH - Nilai 0';}
+      else{let l=db.jawaban.filter(j=>j.noSoal===s.no&&j.benar).sort((a,b)=>a.waktu-b.waktu);let u=l.findIndex(j=>j.idSiswa===idSiswa)+1;document.getElementById('hasilSaya').innerHTML='✅ BENAR! Kamu Juara #'+u+' - Nilai: '+hitungNilai(u);}
+    }else{document.getElementById('hasilSaya').innerHTML='';}
+  }
+  let rekap=getRekap();
+  let sr=rekap.find(r=>r.idSiswa===idSiswa);
+  document.getElementById('totalSaya').innerText=sr?sr.total:0;document.getElementById('rataSaya').innerText=sr?sr.rata:0;document.getElementById('rankSaya').innerText=sr?('Juara '+sr.ranking):'-';
+  document.getElementById('nilaiSayaPerSoal').innerHTML=sr?'<table><tr><th>Soal</th><th>Pertanyaan</th><th>Jawaban Kamu</th><th>Nilai</th></tr>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<tr><td>Soal '+r.no+'</td><td style="text-align:left">'+r.pertanyaan+'</td><td><b>'+(sr.jawabPerSoal[r.no]!==undefined?sr.jawabPerSoal[r.no]:'-')+'</b></td><td><b>'+(sr.perSoal[r.no]!==undefined?sr.perSoal[r.no]:'-')+'</b></td></tr>').join('')+'</table>':'<p class="small">Belum ada nilai.</p>';
+  let th='<th>Rank</th><th>Nama</th>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<th>Soal '+r.no+'</th>').join('')+'<th>Total</th><th>Rata</th>';
+  let tr=rekap.map((m)=>'<tr><td><b>'+m.ranking+'</b></td><td>'+m.nama+(m.idSiswa===idSiswa?' ← KAMU':'')+'<br><span class="small">'+m.kelas+'</span></td>'+db.riwayat.sort((a,b)=>a.no-b.no).map(r=>'<td>'+(m.perSoal[r.no]!==undefined?m.perSoal[r.no]:'-')+'</td>').join('')+'<td><b>'+m.total+'</b></td><td><b>'+m.rata+'</b></td></tr>').join('');
+  document.getElementById('tabelKlasemen').innerHTML=rekap.length?'<table><tr>'+th+'</tr>'+tr+'</table>':'<p class="small">Belum ada nilai.</p>';
+}
 setInterval(()=>{if(!document.getElementById('mainPage').classList.contains('hidden'))renderAll();},1000);
 </script></body></html>
