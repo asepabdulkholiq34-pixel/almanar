@@ -1,0 +1,6 @@
+{
+  "appId": "com.bapak.aibapak",
+  "appName": "AI Bapak",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
