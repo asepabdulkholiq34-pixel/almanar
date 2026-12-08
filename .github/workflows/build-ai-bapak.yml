@@ -1,5 +1,8 @@
 name: Build AI Bapak APK
 on:
+  push:
+    paths:
+      - 'ai-bapak/**'
   workflow_dispatch:
 jobs:
   build:
@@ -27,7 +30,6 @@ jobs:
         run: |
           cd ai-bapak
           grep -q RECORD_AUDIO android/app/src/main/AndroidManifest.xml || sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>/' android/app/src/main/AndroidManifest.xml || true
-          grep -i AUDIO android/app/src/main/AndroidManifest.xml || echo "BELUM KETEMU"
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
