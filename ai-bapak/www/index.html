@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Bapak V2</title>
+<title>AI Bapak V3 Gemini</title>
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f0f2f5}
 .header{background:#0082ff;color:white;padding:14px;text-align:center;font-weight:bold;font-size:20px;position:sticky;top:0;z-index:10}
 .header small{display:block;font-weight:normal;font-size:12px;opacity:.9}
 .keybox{background:#fff3cd;padding:10px;text-align:center;border-bottom:1px solid #ffdf7e}
-.keybox input{width:70%;padding:9px;border-radius:20px;border:1px solid #ccc;font-size:13px}
+.keybox input{width:65%;padding:9px;border-radius:20px;border:1px solid #ccc;font-size:13px}
 .keybox button{padding:9px 12px;border-radius:20px;border:none;background:#ff9800;color:white;font-weight:bold}
 #chat{padding:12px;padding-bottom:110px;max-width:700px;margin:auto}
 .bubble{padding:12px 14px;border-radius:16px;margin:8px 0;max-width:85%;line-height:1.5;font-size:15px;white-space:pre-wrap}
@@ -26,19 +26,17 @@ button{border:none;border-radius:50%;width:48px;height:48px;font-size:20px;curso
 </style>
 </head>
 <body>
-<div class="header">🤖 AI BAPAK V2<small>Bisa tanya sepuasnya - Pake Kunci</small></div>
+<div class="header">🤖 AI BAPAK V3<small>Mesin Gemini - Cepet, Gak Ngantri</small></div>
 <div class="keybox">
-🔑 <input id="kunci" placeholder="Tempel kunci sk-... di sini, Pak">
+🔑 <input id="kunci" type="password" placeholder="Tempel kunci AQ... di sini, Pak">
 <button onclick="simpanKunci()">SIMPAN</button>
-<br><small id="statusKunci" style="color:#666">Belum ada kunci, Pak. Masih ngantri 45 detik.</small><br>
-<small>Ambil kunci gratis di: <b>enter.pollinations.ai</b></small>
+<br><small id="statusKunci" style="color:#666">Belum ada kunci Gemini, Pak.</small>
 </div>
 <div id="chat">
-<div class="bubble ai">Halo, Pak! 👋 Saya AI Bapak V2. Kalau Bapak udah tempel kunci, Bapak bisa nanya terus, Pak. Gak pake ngantri lagi, Pak.</div>
+<div class="bubble ai">Halo, Pak! 👋 Saya AI Bapak V3, mesinnya udah Gemini, Pak. Tempel kunci AQ... Bapak di atas, pencet SIMPAN, langsung bisa nanya sepuasnya, Pak. Gak ada 45 detik lagi, Pak.</div>
 <div class="chips">
 <span class="chip" onclick="tanyaCepat(this)">Kenapa langit biru?</span>
 <span class="chip" onclick="tanyaCepat(this)">Cara nanam cabe biar subur?</span>
-<span class="chip" onclick="tanyaCepat(this)">Bikinin pantun buat anak</span>
 </div>
 </div>
 <div id="loading">AI lagi mikir, Pak... ⏳</div>
@@ -48,16 +46,16 @@ button{border:none;border-radius:50%;width:48px;height:48px;font-size:20px;curso
 <button id="sendBtn" onclick="kirim()">➤</button>
 </div>
 <script>
-let kunci = localStorage.getItem('kunci_bapak')||'';
-document.getElementById('kunci').value = kunci;
-cekKunci();
-function cekKunci(){
-  let s=document.getElementById('statusKunci');
-  if(kunci){ s.innerText='✅ Kunci udah tersimpan, Pak. Bisa nanya sepuasnya!'; s.style.color='green'; }
-}
+let kunci = localStorage.getItem('kunci_gemini')||'';
+let inputKunci = document.getElementById('kunci');
+if(kunci){ inputKunci.value='********'; document.getElementById('statusKunci').innerText='✅ Kunci Gemini udah tersimpan, Pak. Tinggal tanya!'; document.getElementById('statusKunci').style.color='green'; }
 function simpanKunci(){
-  kunci=document.getElementById('kunci').value.trim();
-  localStorage.setItem('kunci_bapak',kunci); cekKunci(); alert('Kunci udah disimpan, Pak!');
+  let v = inputKunci.value.trim();
+  if(v && v!=='********'){ kunci=v; localStorage.setItem('kunci_gemini',kunci); }
+  inputKunci.value='********';
+  document.getElementById('statusKunci').innerText='✅ Kunci udah disimpan & ketutup, Pak! Aman!';
+  document.getElementById('statusKunci').style.color='green';
+  alert('Udah disimpan, Pak! Kunci udah ketutup jadi ****');
 }
 function tambahBubble(teks, siapa){
   let c=document.getElementById('chat');
@@ -68,23 +66,21 @@ function tanyaCepat(el){ document.getElementById('input').value=el.innerText; ki
 async function kirim(){
   let inp=document.getElementById('input');
   let tanya=inp.value.trim(); if(!tanya) return;
+  if(!kunci){ alert('Bapak tempel dulu kunci AQ... di atas ya, Pak.'); return; }
   tambahBubble(tanya,'me'); inp.value='';
   document.getElementById('loading').style.display='block';
-  let prompt = "Kamu adalah AI Bapak, asisten ramah, jawab pake Bahasa Indonesia gampang, singkat, jelas, kayak ngomong sama Bapak di Cibarusah. Pertanyaan: " + tanya;
   try{
-    let headers = {'Content-Type':'text/plain'};
-    if(kunci) headers['Authorization']='Bearer '+kunci;
-    let res = await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt), {headers: headers});
-    let jawab = await res.text();
+    let res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+kunci, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({contents:[{parts:[{text:"Kamu AI Bapak, jawab Bahasa Indonesia gampang, singkat, jelas, kayak ngomong sama Bapak di Cibarusah. Pertanyaan: "+tanya}]}]})
+    });
+    let data = await res.json();
     document.getElementById('loading').style.display='none';
-    if(jawab.includes('Free limit') || jawab.includes('Rate limit')){
-      tambahBubble('Masih ngantri, Pak. Kunci belum kepasang / belum bener, Pak. Coba cek lagi kuncinya, Pak. Atau tunggu 45 detik ya, Pak.','ai');
-    } else {
-      tambahBubble(jawab,'ai');
-    }
+    let jawab = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf, Pak. Kuncinya mungkin salah / belum aktif, Pak. Coba cek lagi, Pak. Error: ' + JSON.stringify(data).slice(0,200);
+    tambahBubble(jawab,'ai');
   }catch(e){
     document.getElementById('loading').style.display='none';
-    tambahBubble('Maaf, Pak. Internetnya lemot, Pak. Coba lagi ya, Pak.','ai');
+    tambahBubble('Maaf, Pak. Internetnya lemot, Pak.','ai');
   }
 }
 function ngomong(){
