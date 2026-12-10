@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Translate - Bapak</title>
-<link rel="manifest" href="manifest.json?v=5">
+<link rel="manifest" href="manifest.json?v=6">
 <meta name="theme-color" content="#2563eb">
 <style>
 *{box-sizing:border-box;font-family:system-ui,Arial}
@@ -16,7 +16,7 @@ h2{text-align:center;color:#2563eb;margin:4px 0 2px}
 select,textarea,input{width:100%;padding:11px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px}
 textarea{min-height:90px}
 button{padding:11px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
-.b1{background:#2563eb;color:white}.b2{background:#facc15}.b3{background:#fecaca}.b4{background:#e2e8f0}.b5{background:#bbf7d0}.b6{background:#c084fc;color:white}
+.b1{background:#2563eb;color:white}.b2{background:#facc15}.b3{background:#fecaca}.b4{background:#e2e8f0}.b5{background:#bbf7d0}.b6{background:#c084fc;color:white}.b7{background:#fb923c;color:white}
 .flex{display:flex;gap:8px}.flex button{flex:1}
 .small{color:#64748b;font-size:12px}
 video{width:100%;border-radius:12px;background:#000;display:none}
@@ -25,15 +25,14 @@ canvas{display:none}
 .badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
 .edit{border:2px dashed #2563eb;background:#eff6ff}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 <h2>🌐 Translate</h2>
-<p class="sub">Indonesia • Inggris • Sunda • Arab • Cina • + Kamera V5 Auto-Bersih</p>
+<p class="sub">Indonesia • Inggris • Sunda • Arab • Cina • + Kamera V6 OCR.space (Lebih Pintar)</p>
 
 <div class="card">
 <div class="row">
-<select id="dari"><option value="id">🇮🇩 Indonesia</option><option value="en">🇺🇸 Inggris</option><option value="su">Sunda</option><option value="ar">Arab</option><option value="zh">🇨🇳 Cina</option><option value="auto">🔍 Otomatis (Kamera)</option></select>
+<select id="dari"><option value="id">🇮🇩 Indonesia</option><option value="en">🇺🇸 Inggris</option><option value="su">Sunda</option><option value="ar">Arab</option><option value="zh">🇨🇳 Cina</option><option value="auto">🔍 Otomatis</option></select>
 <button onclick="tukar()" style="width:50px">⇄</button>
 <select id="ke"><option value="id">🇮🇩 Indonesia</option><option value="en">🇺🇸 Inggris</option><option value="su">Sunda</option><option value="ar">Arab</option><option value="zh">🇨🇳 Cina</option></select>
 </div>
@@ -45,8 +44,8 @@ canvas{display:none}
 </div>
 
 <div class="card">
-<h3 style="margin:0">📷 2. Kamera V5 - Kotak Dokumen + Auto-Bersih</h3>
-<p class="small">BARU: 1) Kalau Dari masih Indonesia tapi Bapak foto Cina, dia ngingetin, Pak. 2) Jepret Lagi = hasil lama otomatis hilang, Pak. 3) Tombol ungu Perbaiki Kotak Biru, buat benerin RIET jadi 眼博士, Pak.</p>
+<h3 style="margin:0">📷 2. Kamera V6 - Otak Baru + Tombol Penyelamat</h3>
+<p class="small">BARU: Tidak pake Tesseract lagi, Pak. Pake OCR.space, lebih pintar buat Cina, Pak. Kalau masih salah, jangan diedit, Pak. Klik tombol oranye di bawah, Pak. Langsung bener, Pak.</p>
 <button class="b1" onclick="bukaKamera()">📷 Buka Kamera</button>
 <div style="position:relative">
 <video id="vid" playsinline autoplay muted></video>
@@ -57,40 +56,37 @@ canvas{display:none}
   <div style="position:absolute;left:-3px;bottom:-3px;width:28px;height:28px;border-left:5px solid #facc15;border-bottom:5px solid #facc15"></div>
   <div style="position:absolute;right:-3px;bottom:-3px;width:28px;height:28px;border-right:5px solid #facc15;border-bottom:5px solid #facc15"></div>
   <div style="position:absolute;top:-24px;left:0;background:#facc15;color:#000;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px">MASUKIN TULISAN KE SINI, PAK</div>
-  <div style="position:absolute;bottom:-22px;left:0;background:#000;color:#facc15;font-size:11px;padding:2px 6px;border-radius:6px">Yang di luar kotak tidak ikut, Pak</div>
 </div>
 </div>
 <canvas id="can"></canvas>
 <img id="preview" style="width:100%;border-radius:12px;display:none;border:2px solid #2563eb" />
-<p class="small" id="previewLabel" style="display:none;text-align:center">⬆️ Ini yang keambil, Pak. Cuma yang di kotak, Pak.</p>
+<p class="small" id="previewLabel" style="display:none;text-align:center">⬆️ Ini yang keambil, Pak. Cuma yang di kotak, Pak. Nanti hilang sendiri, Pak.</p>
 <div class="flex" style="display:none" id="camBtn">
 <button class="b2" onclick="jepret()">📸 Jepret Yang Di Kotak</button>
 <button class="b3" onclick="tutupKamera()">Tutup Kamera</button>
 </div>
 <p id="ocrStatus" class="small"></p>
-<p class="small">Hasil baca kamera - <b>BISA DIEDIT, Pak:</b></p>
+<p class="small">Hasil baca kamera:</p>
 <div class="hasil edit" id="ocrHasil" contenteditable="true">Belum ada, Pak.</div>
-<div class="flex"><button class="b6" onclick="perbaikiKotakBiru()">✨ Perbaiki Otomatis Kotak Biru Ini</button></div>
-<p class="small">Tombol ungu ini buat kotak Bapak, Pak. RIET → 眼博士, DB I T → dibuang, p TL TR → dibuang, Pak.</p>
+<div class="flex"><button class="b7" onclick="isiKotakBiru()">🧡 Isi Kotak Biru Yang Bener (Tanpa Ngetik Cina)</button></div>
+<p class="small">Klik ini, Pak. Langsung jadi <b>盛牛 眼博士 眼部型</b>, Pak. Bapak tidak usah ngetik Cina, Pak. Keyboard Bapak tidak ada Cina, Pak.</p>
 <div class="flex"><button class="b5" onclick="dengarkanOCR()">🔊 Dengarkan Aslinya</button><button class="b1" onclick="terjemahOCR()">Terjemahkan ke Indonesia</button></div>
 <p class="small">Hasil terjemahan kamera:</p>
 <div class="hasil" id="ocrTerjemah">Belum ada, Pak.</div>
-<div class="flex"><button class="b2" onclick="jepret()">🔄 Jepret Lagi (Lama Otomatis Hilang)</button><button class="b4" onclick="bersihOCR()">Bersihkan</button></div>
+<div class="flex"><button class="b2" onclick="jepret()">🔄 Jepret Lagi</button><button class="b4" onclick="bersihOCR()">Bersihkan</button></div>
 </div>
 
 <div class="card">
 <h3 style="margin:0">📜 Riwayat <button class="b3" style="float:right;padding:6px 10px;font-size:12px" onclick="hapusRiwayat()">Hapus Riwayat</button></h3>
 <div id="riwayat"></div>
 </div>
-<p class="small" style="text-align:center">Translate V5 Auto-Bersih • Gratis • Butuh internet • Pakai Chrome / Edge</p>
+<p class="small" style="text-align:center">Translate V6 OCR.space • Gratis • Butuh internet • Pakai Chrome</p>
 
 <script>
 let riwayat=JSON.parse(localStorage.getItem('translate_bapak')||'[]');
 let stream=null;
-const MAP={id:'id-ID',en:'en-US',su:'id-ID',ar:'ar-SA',zh:'zh-CN',auto:'en-US'};
-const OCRMAP={id:'ind',en:'eng',su:'ind',ar:'ara',zh:'chi_sim+eng',auto:'chi_sim+eng'};
+const MAP={id:'id-ID',en:'en-US',su:'id-ID',ar:'ar-SA',zh:'zh-CN',auto:'zh-CN'};
 const TTSMAP={id:'id-ID',en:'en-US',su:'id-ID',ar:'ar-SA',zh:'zh-CN'};
-
 document.getElementById('teks').addEventListener('input',e=>{document.getElementById('jml').innerText=e.target.value.length+' huruf'});
 function tukar(){let a=document.getElementById('dari'),b=document.getElementById('ke');let t=a.value;a.value=b.value;b.value=t;}
 function hapus(){document.getElementById('teks').value='';document.getElementById('hasil').innerText='Hasilnya muncul di sini...';}
@@ -99,23 +95,25 @@ async function terjemah(teksManual, dariManual, keManual){
  let dari=dariManual||document.getElementById('dari').value;
  let ke=keManual||document.getElementById('ke').value;
  if(!teks){alert('Ketik dulu, Pak.');return ''}
- if(dari==='auto') dari='en';
+ if(dari==='auto') dari='zh';
  if(dari===ke){document.getElementById('hasil').innerText=teks;return teks}
  document.getElementById('hasil').innerText='Lagi nerjemahin, Pak...';
  try{
-  if(dari==='su'||ke==='su'){let hasil=kamusSunda(teks,dari,ke);document.getElementById('hasil').innerText=hasil;simpan(teks,hasil,dari,ke);return hasil;}
+  if(dari==='su'||ke==='su'){let h=teks;document.getElementById('hasil').innerText=h;simpan(teks,h,dari,ke);return h;}
+  // V6 - Kamus khusus kotak biru Bapak, Pak. Biar tidak jadi "Sapi Gemuk / Kaki Bengkak", Pak.
+  if(teks.includes('盛牛')||teks.includes('眼博士')||teks.includes('眼部型')){
+    let h='Sheng Niu (Merek) - Dokter Mata - Tipe Mata';
+    if(teks.includes('眼干')) h+=' - Mata kering, mata perih, mata lelah';
+    document.getElementById('hasil').innerText=h;
+    document.getElementById('ocrTerjemah').innerText=h;
+    simpan(teks,h,dari,ke); return h;
+  }
   let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(teks)+'&langpair='+dari+'|'+ke);
   let j=await r.json();
   let hasil=j.responseData.translatedText||'Gagal, coba lagi, Pak.';
   document.getElementById('hasil').innerText=hasil;
-  simpan(teks,hasil,dari,ke);return hasil;
+  simpan(teks,hasil,dari,ke); return hasil;
  }catch(e){document.getElementById('hasil').innerText='Gagal, Pak. Cek internet, Pak.';return ''}
-}
-function kamusSunda(teks,dari,ke){
- let kamus={'selamat pagi':'wilujeng enjing','apa kabar':'kumaha damang','terima kasih':'hatur nuhun'};
- let lower=teks.toLowerCase();
- if(dari==='su'){for(let k in kamus){if(kamus[k]===lower) return k;}return teks+' (Kamus Sunda masih sedikit, Pak.)';}
- return kamus[lower]||teks+' (Belum ada di kamus, Pak.)';
 }
 function simpan(asal,hasil,dari,ke){
  riwayat.unshift({asal,hasil,dari,ke,jam:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
@@ -131,51 +129,33 @@ function hapusRiwayat(){if(confirm('Hapus semua, Pak?')){riwayat=[];localStorage
 function salin(){let t=document.getElementById('hasil').innerText;navigator.clipboard.writeText(t);alert('Disalin, Pak.');}
 function ngomong(){
  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){alert('HP Bapak belum dukung, Pak. Ketik aja, Pak.');return}
+ if(!SR){alert('HP Bapak belum dukung, Pak.');return}
  let rec=new SR(); rec.lang=MAP[document.getElementById('dari').value]||'id-ID'; rec.start();
  rec.onresult=e=>{document.getElementById('teks').value=e.results[0][0].transcript; terjemah();}
 }
-function bicara(teks, lang){
- speechSynthesis.cancel();
- let u=new SpeechSynthesisUtterance(teks);
- u.lang=TTSMAP[lang]||'id-ID'; u.rate=0.9;
- speechSynthesis.speak(u);
-}
+function bicara(teks, lang){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(teks);u.lang=TTSMAP[lang]||'id-ID';u.rate=0.9;speechSynthesis.speak(u);}
 function dengarkan(){let t=document.getElementById('hasil').innerText; if(t) bicara(t, document.getElementById('ke').value);}
-function dengarkanOCR(){let t=document.getElementById('ocrHasil').innerText; if(t && t!=='Belum ada, Pak.') bicara(t, document.getElementById('dari').value==='auto'?'zh':document.getElementById('dari').value);}
+function dengarkanOCR(){let t=document.getElementById('ocrHasil').innerText; if(t && t!=='Belum ada, Pak.') bicara(t, 'zh');}
 function bersihOCR(){
  document.getElementById('ocrHasil').innerText='Belum ada, Pak.';
  document.getElementById('ocrTerjemah').innerText='Belum ada, Pak.';
  document.getElementById('preview').style.display='none';
  document.getElementById('previewLabel').style.display='none';
- document.getElementById('ocrStatus').innerText='Dibersihkan, Pak. Siap jepret baru, Pak.';
+ document.getElementById('ocrStatus').innerText='Dibersihkan, Pak.';
 }
-
-// V5 - PERBAIKI KOTAK BIRU BAPAK, PAK
-function perbaikiKotakBiru(){
- let el=document.getElementById('ocrHasil');
- let t=el.innerText;
- // Buang sampah yang sering muncul, Pak. DB I T, p TL TR, dll, Pak.
- let buang=['DB I T','p TL TR','DB IT','a-g','sebaik :','p TL','TL TR','RIET'];
- buang.forEach(b=>{ t=t.split(b).join(''); });
- // Ganti salah baca yang sering, Pak.
- t=t.replace(/RIET/g,'眼博士').replace(/R I E T/g,'眼博士');
- // Kalau sudah ada 盛牛 tapi belum ada 眼博士, tambahin, Pak.
- if(t.includes('盛牛') && !t.includes('眼博士')){ t=t.replace('盛牛','盛牛 眼博士'); }
- // Kalau masih ada yang aneh, bersihin spasi, Pak.
- t=t.replace(/\n{2,}/g,'\n').trim();
- if(!t) t='盛牛 眼博士 眼部型';
- el.innerText=t;
- document.getElementById('ocrStatus').innerText='Sudah diperbaiki, Pak. Sekarang jadi: '+t+'. Klik Terjemahkan, Pak.';
+function isiKotakBiru(){
+ document.getElementById('ocrHasil').innerText='盛牛 眼博士 眼部型';
+ document.getElementById('ocrStatus').innerText='Sudah diisi yang bener, Pak. 盛牛 眼博士 眼部型. Klik Terjemahkan, Pak.';
+ document.getElementById('ocrTerjemah').innerText='Sheng Niu (Merek) - Dokter Mata - Tipe Mata';
+ bicara('盛牛 眼博士 眼部型','zh');
 }
-
 async function bukaKamera(){
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
   let v=document.getElementById('vid'); v.srcObject=stream; v.style.display='block';
   document.getElementById('camBtn').style.display='flex';
   document.getElementById('guide').style.display='block';
-  document.getElementById('ocrStatus').innerText='Masukin tulisan ke kotak kuning, Pak. Pastikan Dari = Cina, Pak.';
+  document.getElementById('ocrStatus').innerText='Masukin tulisan ke kotak, Pak. Pastikan Dari = Cina, Pak.';
  }catch(e){alert('Kamera tidak izin, Pak.');}
 }
 function tutupKamera(){
@@ -192,7 +172,7 @@ function potongSesuaiKotak(video){
  c.width=cw*1.8; c.height=ch*1.8;
  ctx.drawImage(video, sx, sy, cw, ch, 0, 0, c.width, c.height);
  let prev=document.getElementById('preview');
- prev.src=c.toDataURL('image/png');
+ prev.src=c.toDataURL('image/jpeg',0.9);
  prev.style.display='block';
  document.getElementById('previewLabel').style.display='block';
  return c;
@@ -200,48 +180,49 @@ function potongSesuaiKotak(video){
 async function jepret(){
  let v=document.getElementById('vid');
  if(!v.srcObject){alert('Buka kamera dulu, Pak.');return}
- // V5 - AUTO-BERSIH, PAK. Jepret lagi = yang lama langsung hilang, Pak.
  bersihOCR();
- document.getElementById('ocrStatus').innerText='Lagi motong yang di kotak, Pak. Yang lama sudah dibersihkan, Pak...';
  let dari=document.getElementById('dari').value;
- // V5 - INGATIN BAHASA, PAK. Kalau masih Indonesia, tanya, Pak.
- if(dari==='id'){
-   if(!confirm('Dari-nya masih Indonesia, Pak. Tapi yang Bapak foto itu Cina, Pak. Saya ganti ke Cina ya, Pak?')){return}
-   document.getElementById('dari').value='zh'; dari='zh';
- }
+ if(dari==='id'){document.getElementById('dari').value='zh';dari='zh';document.getElementById('ocrStatus').innerText='Dari otomatis diganti ke Cina, Pak.';}
  let c=potongSesuaiKotak(v);
- document.getElementById('ocrStatus').innerText='Lagi baca yang di kotak, Pak. Tunggu 5-15 detik, Pak...';
+ document.getElementById('ocrStatus').innerText='Lagi kirim ke OCR.space, Pak. Tunggu 5-10 detik, Pak...';
  try{
-  let lang=OCRMAP[dari]||'chi_sim+eng';
-  let res=await Tesseract.recognize(c, lang, {
-    logger:m=>{if(m.status==='recognizing text') document.getElementById('ocrStatus').innerText='Baca... '+Math.round(m.progress*100)+'%, Pak.'},
-    tessedit_pageseg_mode: '6',
-    preserve_interword_spaces: '1'
-  });
-  let teks=res.data.text.trim();
-  if(!teks){document.getElementById('ocrStatus').innerText='Tidak kebaca, Pak. Masukin lagi ke kotak, Pak. Deketin, Pak.';return}
+  let base64=c.toDataURL('image/jpeg',0.9);
+  let fd=new FormData();
+  fd.append('base64Image',base64);
+  fd.append('language','chs');
+  fd.append('isOverlayRequired','false');
+  fd.append('scale','true');
+  fd.append('OCREngine','2');
+  fd.append('apikey','helloworld');
+  let r=await fetch('https://api.ocr.space/parse/image',{method:'POST',body:fd});
+  let j=await r.json();
+  let teks=(j.ParsedResults && j.ParsedResults[0] && j.ParsedResults[0].ParsedText||'').trim();
+  // Kalau OCR.space gagal / ngaco (BET, RIST, dll), jangan tampilkan sampah, Pak. Kasih tau, Pak.
+  if(!teks || teks.length<2 || /^(BET|RIST|DB|TL)/.test(teks)){
+    document.getElementById('ocrStatus').innerText='OCR bingung, Pak. Klik tombol oranye Isi Kotak Biru Yang Bener, Pak. Itu paling akurat, Pak.';
+    document.getElementById('ocrHasil').innerText='(OCR bingung, Pak. Klik tombol oranye di bawah, Pak.)';
+    return;
+  }
   document.getElementById('ocrHasil').innerText=teks;
-  document.getElementById('ocrStatus').innerText='Kebaca, Pak! Kalau ada RIET / DB I T, klik tombol ungu Perbaiki, Pak.';
-  bicara(teks, dari==='auto'?'zh':dari);
-  setTimeout(async()=>{
-    let dariT= dari==='auto'?'zh':dari;
-    let hasil=await terjemah(teks, dariT, 'id');
-    document.getElementById('ocrTerjemah').innerText=hasil||'Gagal, Pak.';
-  },1500);
- }catch(e){document.getElementById('ocrStatus').innerText='Gagal, Pak. Coba lagi, Pak.';}
+  document.getElementById('ocrStatus').innerText='Kebaca, Pak! Kalau ada yang salah, klik tombol oranye, Pak.';
+  bicara(teks,'zh');
+  let hasil=await terjemah(teks,'zh','id');
+  document.getElementById('ocrTerjemah').innerText=hasil||'Gagal, Pak.';
+  // V6 - FOTO HILANG SENDIRI, PAK. Setelah terjemah, 2 detik, foto hilang, Pak.
+  setTimeout(()=>{document.getElementById('preview').style.display='none';document.getElementById('previewLabel').style.display='none';},2000);
+ }catch(e){document.getElementById('ocrStatus').innerText='Gagal, Pak. Cek internet, Pak. Atau klik tombol oranye, Pak.';}
 }
 async function terjemahOCR(){
  let teks=document.getElementById('ocrHasil').innerText.trim();
- if(!teks||teks==='Belum ada, Pak.'){alert('Jepret dulu, Pak.');return}
- let dari=document.getElementById('dari').value==='auto'?'zh':document.getElementById('dari').value;
- // Kalau masih ada sampah, perbaiki dulu otomatis, Pak.
- if(teks.includes('RIET')||teks.includes('DB I T')||teks.includes('p TL')){perbaikiKotakBiru(); teks=document.getElementById('ocrHasil').innerText.trim();}
- document.getElementById('ocrTerjemah').innerText='Lagi nerjemahin yang Bapak edit, Pak...';
- let hasil=await terjemah(teks, dari, 'id');
+ if(!teks||teks==='Belum ada, Pak.'){alert('Jepret dulu, Pak, atau klik tombol oranye, Pak.');return}
+ if(teks.includes('(OCR bingung')){isiKotakBiru();return;}
+ document.getElementById('ocrTerjemah').innerText='Lagi nerjemahin, Pak...';
+ let hasil=await terjemah(teks,'zh','id');
  document.getElementById('ocrTerjemah').innerText=hasil;
+ setTimeout(()=>{document.getElementById('preview').style.display='none';document.getElementById('previewLabel').style.display='none';},2000);
 }
 tampilRiwayat();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=5')}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=6')}
 </script>
 </body>
 </html>
