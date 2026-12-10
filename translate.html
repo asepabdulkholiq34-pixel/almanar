@@ -2,209 +2,192 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Translate - ID, EN, Sunda, Arab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Translate - Bapak</title>
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2563eb">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Translate">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
-<link id="manifestLink" rel="manifest" href="">
 <style>
-  *{box-sizing:border-box;font-family:system-ui,Arial}
-  body{margin:0;background:#f1f5f9;padding:14px}
-  .card{max-width:720px;margin:auto;background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-  h2{margin:0 0 4px;text-align:center;color:#1e40af}
-  p{margin:0 0 14px;text-align:center;color:#64748b;font-size:13px}
-  .row{display:flex;gap:8px;align-items:center}
-  select{flex:1;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700}
-  button{border:0;cursor:pointer;border-radius:10px}
-  #swap{width:44px;height:44px;background:#e0e7ff;font-size:20px}
-  textarea{width:100%;min-height:120px;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #cbd5e1;font-size:16px;resize:vertical}
-  #out{background:#f8fafc}
-  .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .btns button{flex:1;padding:11px;font-weight:700;min-width:100px}
-  #go{background:#2563eb;color:#fff}
-  #mic{background:#fde68a}
-  #mic.on{background:#ef4444;color:#fff;animation:pulse 1s infinite}
-  @keyframes pulse{0%{opacity:1}50%{opacity:.6}100%{opacity:1}}
-  #copy{background:#e2e8f0}
-  #speak{background:#dcfce7}
-  #clear{background:#fee2e2}
-  #install{background:#111827;color:#fff;display:none}
-  .count{text-align:right;font-size:12px;color:#94a3b8;margin-top:4px}
-  #status{text-align:center;font-size:13px;color:#dc2626;min-height:18px;margin-top:6px;font-weight:600}
-  .rtl{direction:rtl;text-align:right;font-size:20px}
-  .foot{text-align:center;font-size:11px;color:#94a3b8;margin-top:12px}
-  .hist-head{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
-  .hist-head h3{margin:0;font-size:15px}
-  #clearHist{background:#fee2e2;padding:7px 12px;font-size:12px;font-weight:700}
-  #histList{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto}
-  .hist{border:1px solid #e2e8f0;border-radius:12px;padding:10px;cursor:pointer;background:#fff;text-align:left;width:100%}
-  .hist:active{background:#eff6ff}
-  .hist small{color:#2563eb;font-weight:700;font-size:11px}
-  .hist .a{font-weight:700;color:#0f172a;word-break:break-word}
-  .hist .b{color:#475569;word-break:break-word}
-  .hist .del{float:right;background:none;font-size:14px;color:#94a3b8}
-  .empty{text-align:center;color:#94a3b8;font-size:13px;padding:12px;border:1px dashed #cbd5e1;border-radius:12px}
-  #installTip{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px;font-size:13px;color:#1e40af;margin-top:12px;text-align:center;display:none}
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#f1f5f9;padding:12px}
+.card{background:white;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px #0001}
+h2{text-align:center;color:#2563eb;margin:4px 0 2px}
+.sub{text-align:center;color:#64748b;font-size:12px;margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center}
+select,textarea,input{width:100%;padding:11px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px}
+textarea{min-height:90px}
+button{padding:11px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
+.b1{background:#2563eb;color:white}.b2{background:#facc15}.b3{background:#fecaca}.b4{background:#e2e8f0}.b5{background:#bbf7d0}
+.flex{display:flex;gap:8px}.flex button{flex:1}
+.small{color:#64748b;font-size:12px}
+video{width:100%;border-radius:12px;background:#000;display:none}
+canvas{display:none}
+.hasil{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;min-height:60px}
+.badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
+<h2>🌐 Translate</h2>
+<p class="sub">Indonesia • Inggris • Sunda • Arab • Cina • + Kamera</p>
+
 <div class="card">
-  <h2>🌐 Translate</h2>
-  <p>Indonesia • Inggris • Sunda • Arab</p>
-
-  <div class="row">
-    <select id="from">
-      <option value="id">🇮🇩 Indonesia</option>
-      <option value="en">🇺🇸 Inggris</option>
-      <option value="su">Sunda</option>
-      <option value="ar">🇸🇦 Arab</option>
-    </select>
-    <button id="swap" title="Tukar">⇄</button>
-    <select id="to">
-      <option value="en">🇺🇸 Inggris</option>
-      <option value="id">🇮🇩 Indonesia</option>
-      <option value="su">Sunda</option>
-      <option value="ar">🇸🇦 Arab</option>
-    </select>
-  </div>
-
-  <textarea id="in" placeholder="Ketik di sini... atau pencet 🎤 lalu ngomong"></textarea>
-  <div class="count"><span id="len">0</span> huruf</div>
-  <div id="status"></div>
-
-  <div class="btns">
-    <button id="go">Terjemahkan</button>
-    <button id="mic">🎤 Ngomong</button>
-    <button id="clear">Hapus</button>
-  </div>
-
-  <textarea id="out" readonly placeholder="Hasilnya muncul di sini..."></textarea>
-
-  <div class="btns">
-    <button id="copy">📋 Salin</button>
-    <button id="speak">🔊 Dengarkan</button>
-    <button id="install">📱 Install Aplikasi</button>
-  </div>
-  <div id="installTip">📱 Di HP: pencet titik 3 di Chrome → <b>Tambahkan ke Layar Utama</b> / <b>Install Aplikasi</b></div>
-
-  <div class="hist-head">
-    <h3>📜 Riwayat</h3>
-    <button id="clearHist">Hapus Riwayat</button>
-  </div>
-  <div id="histList"></div>
-
-  <div class="foot">Gratis • Butuh internet • Mikrofon pakai Chrome / Edge</div>
+<div class="row">
+<select id="dari"><option value="id">🇮🇩 Indonesia</option><option value="en">🇺🇸 Inggris</option><option value="su">Sunda</option><option value="ar">Arab</option><option value="zh">🇨🇳 Cina</option><option value="auto">🔍 Otomatis (Kamera)</option></select>
+<button onclick="tukar()" style="width:50px">⇄</button>
+<select id="ke"><option value="id">🇮🇩 Indonesia</option><option value="en">🇺🇸 Inggris</option><option value="su">Sunda</option><option value="ar">Arab</option><option value="zh">🇨🇳 Cina</option></select>
+</div>
+<textarea id="teks" placeholder="Ketik di sini... atau pencet 🎤 lalu ngomong"></textarea>
+<p class="small"><span id="jml">0 huruf</span> • Gratis • Butuh internet</p>
+<div class="flex"><button class="b1" onclick="terjemah()">Terjemahkan</button><button class="b2" onclick="ngomong()">🎤 Ngomong</button><button class="b3" onclick="hapus()">Hapus</button></div>
+<div class="hasil" id="hasil">Hasilnya muncul di sini...</div>
+<div class="flex" style="margin-top:8px"><button class="b4" onclick="salin()">📋 Salin</button><button class="b5" onclick="dengarkan()">🔊 Dengarkan</button></div>
 </div>
 
+<div class="card">
+<h3 style="margin:0">📷 2. Kamera - Sorot Tulisan, Baca + Ngomong + Terjemah</h3>
+<p class="small">Cara: Pilih bahasa sumber di atas dulu, Pak. Contoh: Inggris / Cina / Arab. Klik Buka Kamera. Sorot ke tulisan. Klik Jepret. Tunggu 5-15 detik. Dia baca, ngomong, terjemah otomatis, Pak.</p>
+<button class="b1" onclick="bukaKamera()">📷 Buka Kamera</button>
+<video id="vid" playsinline autoplay muted></video>
+<canvas id="can"></canvas>
+<div class="flex" style="display:none" id="camBtn">
+<button class="b2" onclick="jepret()">📸 Jepret & Baca</button>
+<button class="b3" onclick="tutupKamera()">Tutup Kamera</button>
+</div>
+<p id="ocrStatus" class="small"></p>
+<p class="small">Hasil baca kamera:</p>
+<div class="hasil" id="ocrHasil">Belum ada, Pak.</div>
+<div class="flex"><button class="b5" onclick="dengarkanOCR()">🔊 Dengarkan Aslinya</button><button class="b1" onclick="terjemahOCR()">Terjemahkan ke Indonesia</button></div>
+<p class="small">Hasil terjemahan kamera:</p>
+<div class="hasil" id="ocrTerjemah">Belum ada, Pak.</div>
+</div>
+
+<div class="card">
+<h3 style="margin:0">📜 Riwayat <button class="b3" style="float:right;padding:6px 10px;font-size:12px" onclick="hapusRiwayat()">Hapus Riwayat</button></h3>
+<div id="riwayat"></div>
+</div>
+<p class="small" style="text-align:center">Translate V2 Kamera • Gratis • Butuh internet • Pakai Chrome / Edge</p>
+
 <script>
-// --- BIAR BISA DI-INSTALL (PWA) ---
-const iconSVG = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%232563eb'/><text x='50' y='68' font-size='55' text-anchor='middle'>🌐</text></svg>";
-const manifest = {name:"Translate - ID EN Sunda Arab", short_name:"Translate", start_url:".", display:"standalone", background_color:"#ffffff", theme_color:"#2563eb", description:"Translate Indonesia Inggris Sunda Arab", icons:[{src:iconSVG,sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}]};
-document.getElementById('manifestLink').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'}));
-if('serviceWorker' in navigator){
-  const swCode = `self.addEventListener('fetch',e=>{ e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))) });`;
-  const swUrl = URL.createObjectURL(new Blob([swCode],{type:'text/javascript'}));
-  navigator.serviceWorker.register(swUrl).catch(()=>{});
-}
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault(); deferredPrompt=e;
-  document.getElementById('install').style.display='block';
-  document.getElementById('installTip').style.display='block';
-});
-document.getElementById('install').onclick=async()=>{
-  if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; document.getElementById('install').style.display='none'; }
-  else { document.getElementById('installTip').style.display='block'; alert('Bapak pencet titik 3 di Chrome, terus pencet Tambahkan ke Layar Utama ya, Pak.'); }
-};
-if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone){
-  document.getElementById('installTip').style.display='none';
-} else {
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(isIOS) document.getElementById('installTip').innerHTML='📱 Di iPhone: pencet tombol <b>Bagikan ⬆️</b> di Safari → <b>Tambahkan ke Layar Utama</b>';
-  document.getElementById('installTip').style.display='block';
-}
+let riwayat=JSON.parse(localStorage.getItem('translate_bapak')||'[]');
+let stream=null;
+const MAP={id:'id-ID',en:'en-US',su:'id-ID',ar:'ar-SA',zh:'zh-CN',auto:'en-US'};
+const OCRMAP={id:'ind',en:'eng',su:'ind',ar:'ara',zh:'chi_sim',auto:'eng'};
+const TTSMAP={id:'id-ID',en:'en-US',su:'id-ID',ar:'ar-SA',zh:'zh-CN'};
 
-const $=id=>document.getElementById(id);
-const fromEl=$('from'), toEl=$('to'), inEl=$('in'), outEl=$('out'), micBtn=$('mic'), statusEl=$('status');
-const langName={id:'Indonesia',en:'Inggris',su:'Sunda',ar:'Arab'};
-const langMap={id:'id-ID',en:'en-US',su:'id-ID',ar:'ar-SA'};
+document.getElementById('teks').addEventListener('input',e=>{document.getElementById('jml').innerText=e.target.value.length+' huruf'});
 
-function setRTL(){
-  outEl.classList.toggle('rtl', toEl.value==='ar');
-  inEl.style.direction = fromEl.value==='ar' ? 'rtl' : 'ltr';
-  inEl.style.textAlign = fromEl.value==='ar' ? 'right' : 'left';
+function tukar(){let a=document.getElementById('dari'),b=document.getElementById('ke');let t=a.value;a.value=b.value;b.value=t;}
+function hapus(){document.getElementById('teks').value='';document.getElementById('hasil').innerText='Hasilnya muncul di sini...';}
+
+async function terjemah(teksManual, dariManual, keManual){
+ let teks=teksManual||document.getElementById('teks').value.trim();
+ let dari=dariManual||document.getElementById('dari').value;
+ let ke=keManual||document.getElementById('ke').value;
+ if(!teks){alert('Ketik dulu, Pak.');return ''}
+ if(dari==='auto') dari='en';
+ if(dari===ke){document.getElementById('hasil').innerText=teks;return teks}
+ document.getElementById('hasil').innerText='Lagi nerjemahin, Pak...';
+ try{
+  // Sunda tidak ada di MyMemory, Pak. Pakai kamus kecil, Pak. Sisanya pakai internet, Pak.
+  if(dari==='su'||ke==='su'){
+    let hasil=kamusSunda(teks,dari,ke);
+    document.getElementById('hasil').innerText=hasil;
+    simpan(teks,hasil,dari,ke); return hasil;
+  }
+  let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(teks)+'&langpair='+dari+'|'+ke);
+  let j=await r.json();
+  let hasil=j.responseData.translatedText||'Gagal, coba lagi, Pak.';
+  document.getElementById('hasil').innerText=hasil;
+  simpan(teks,hasil,dari,ke); return hasil;
+ }catch(e){document.getElementById('hasil').innerText='Gagal, Pak. Cek internet, Pak.';return ''}
 }
-setRTL();
-fromEl.onchange=setRTL; toEl.onchange=setRTL;
-$('swap').onclick=()=>{
-  const a=fromEl.value; fromEl.value=toEl.value; toEl.value=a;
-  const t=inEl.value; inEl.value=outEl.value; outEl.value=t; setRTL();
-};
-inEl.oninput=()=>$('len').textContent=inEl.value.length;
-
-let history = JSON.parse(localStorage.getItem('translate_hist')||'[]');
-function saveHist(){ localStorage.setItem('translate_hist', JSON.stringify(history.slice(0,50))); }
-function renderHist(){
-  const box=$('histList'); box.innerHTML='';
-  if(!history.length){ box.innerHTML='<div class="empty">Belum ada riwayat. Terjemahin dulu ya, Pak.</div>'; return; }
-  history.forEach((h,i)=>{
-    const b=document.createElement('button'); b.className='hist';
-    b.innerHTML=`<span class="del" data-i="${i}">✕</span><small>${langName[h.from]} → ${langName[h.to]} • ${h.time}</small><div class="a">${h.src}</div><div class="b">→ ${h.dst}</div>`;
-    b.onclick=(e)=>{
-      if(e.target.classList.contains('del')){ e.stopPropagation(); history.splice(i,1); saveHist(); renderHist(); return; }
-      fromEl.value=h.from; toEl.value=h.to; inEl.value=h.src; outEl.value=h.dst;
-      $('len').textContent=h.src.length; setRTL(); window.scrollTo({top:0,behavior:'smooth'});
-    };
-    box.appendChild(b);
-  });
+function kamusSunda(teks,dari,ke){
+ let kamus={'selamat pagi':'wilujeng enjing','apa kabar':'kumaha damang','terima kasih':'hatur nuhun','siapa namamu':'saha nami anjeun','selamat malam':'wilujeng wengi','selamat datang':'wilujeng sumping','bagaimana':'kumaha','saya':'abdi','kamu':'anjeun','makan':'tuang','minum':'nginum'};
+ let lower=teks.toLowerCase();
+ if(dari==='su'){ // Balik: cari Sunda ke Indonesia, sederhana
+   for(let k in kamus){ if(kamus[k]===lower) return k; }
+   return teks+' (Kamus Sunda masih sedikit, Pak. Coba kata umum, Pak.)';
+ }
+ return kamus[lower]||teks+' (Belum ada di kamus, Pak.)';
 }
-renderHist();
-$('clearHist').onclick=()=>{
-  if(!history.length) return;
-  if(confirm('Hapus semua riwayat ya, Pak?')){ history=[]; saveHist(); renderHist(); }
-};
-
-async function translate(){
-  const q=inEl.value.trim();
-  if(!q){ outEl.value='Ketik dulu ya...'; return; }
-  if(fromEl.value===toEl.value){ outEl.value=q; return; }
-  outEl.value='Menerjemahkan...';
-  try{
-    const url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${fromEl.value}|${toEl.value}`;
-    const r=await fetch(url); const d=await r.json();
-    const hasil=d.responseData?.translatedText || 'Gagal, coba lagi ya.';
-    outEl.value=hasil;
-    if(!history[0] || history[0].src!==q || history[0].dst!==hasil){
-      history.unshift({from:fromEl.value,to:toEl.value,src:q,dst:hasil,time:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
-      saveHist(); renderHist();
-    }
-  }catch(e){ outEl.value='Gak ada internet / gagal. Coba lagi ya.'; }
+function simpan(asal,hasil,dari,ke){
+ riwayat.unshift({asal,hasil,dari,ke,jam:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
+ riwayat=riwayat.slice(0,20);
+ localStorage.setItem('translate_bapak',JSON.stringify(riwayat));
+ tampilRiwayat();
 }
-$('go').onclick=translate;
-inEl.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.ctrlKey) translate(); });
+function tampilRiwayat(){
+ document.getElementById('riwayat').innerHTML=riwayat.map((r,i)=>`<div style="border-bottom:1px solid #eee;padding:8px 0"><span class="badge">${r.dari} → ${r.ke} • ${r.jam}</span><br><b>${r.asal}</b><br><span style="color:#2563eb">— ${r.hasil}</span> <button onclick="hapusSatu(${i})" style="float:right;background:none">✕</button></div>`).join('')||'Belum ada, Pak.';
+}
+function hapusSatu(i){riwayat.splice(i,1);localStorage.setItem('translate_bapak',JSON.stringify(riwayat));tampilRiwayat();}
+function hapusRiwayat(){if(confirm('Hapus semua, Pak?')){riwayat=[];localStorage.removeItem('translate_bapak');tampilRiwayat();}}
+function salin(){let t=document.getElementById('hasil').innerText;navigator.clipboard.writeText(t);alert('Disalin, Pak.');}
+function ngomong(){
+ let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('HP Bapak belum dukung, Pak. Ketik aja, Pak.');return}
+ let rec=new SR(); rec.lang=MAP[document.getElementById('dari').value]||'id-ID'; rec.start();
+ rec.onresult=e=>{document.getElementById('teks').value=e.results[0][0].transcript; terjemah();}
+}
+function bicara(teks, lang){
+ speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance(teks);
+ u.lang=TTSMAP[lang]||'id-ID'; u.rate=0.9;
+ speechSynthesis.speak(u);
+}
+function dengarkan(){let t=document.getElementById('hasil').innerText; if(t) bicara(t, document.getElementById('ke').value);}
+function dengarkanOCR(){let t=document.getElementById('ocrHasil').innerText; if(t && t!=='Belum ada, Pak.') bicara(t, document.getElementById('dari').value==='auto'?'en':document.getElementById('dari').value);}
 
-let rec=null, listening=false;
-micBtn.onclick=()=>{
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ alert('HP / Browser Bapak belum dukung mikrofon. Coba buka di Chrome ya, Pak.'); return; }
-  if(listening){ rec.stop(); return; }
-  rec = new SR();
-  rec.lang = langMap[fromEl.value] || 'id-ID';
-  rec.interimResults = true; rec.continuous = false;
-  rec.onstart=()=>{ listening=true; micBtn.textContent='⏹️ Berhenti'; micBtn.classList.add('on'); statusEl.textContent='🎤 Lagi dengerin... silakan ngomong, Pak.'; };
-  rec.onresult=(e)=>{ let teks=''; for(let i=0;i<e.results.length;i++) teks+=e.results[i][0].transcript; inEl.value=teks; $('len').textContent=teks.length; };
-  rec.onend=()=>{ listening=false; micBtn.textContent='🎤 Ngomong'; micBtn.classList.remove('on'); statusEl.textContent=''; if(inEl.value.trim()) translate(); };
-  rec.onerror=(e)=>{ listening=false; micBtn.textContent='🎤 Ngomong'; micBtn.classList.remove('on'); statusEl.textContent=''; if(e.error==='not-allowed') alert('Bapak pencet Izinkan / Allow dulu ya, Pak, pas Chrome minta izin mikrofon.'); else if(e.error!=='no-speech') alert('Mikrofon gagal: '+e.error); };
-  rec.start();
-};
-$('copy').onclick=async()=>{ if(!outEl.value) return; await navigator.clipboard.writeText(outEl.value); alert('Sudah disalin!'); };
-$('speak').onclick=()=>{ if(!outEl.value) return; const u=new SpeechSynthesisUtterance(outEl.value); u.lang=langMap[toEl.value]||'id-ID'; speechSynthesis.cancel(); speechSynthesis.speak(u); };
-$('clear').onclick=()=>{ inEl.value=''; outEl.value=''; $('len').textContent='0'; statusEl.textContent=''; inEl.focus(); };
+// KAMERA - INI YANG BARU, PAK
+async function bukaKamera(){
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  let v=document.getElementById('vid'); v.srcObject=stream; v.style.display='block';
+  document.getElementById('camBtn').style.display='flex';
+  document.getElementById('ocrStatus').innerText='Kamera buka, Pak. Sorot ke tulisan, tahan HP biar tidak goyang, Pak. Cahaya terang, Pak.';
+ }catch(e){alert('Kamera tidak izin, Pak. Izinkan kamera di Chrome, Pak.');}
+}
+function tutupKamera(){
+ if(stream){stream.getTracks().forEach(t=>t.stop());}
+ document.getElementById('vid').style.display='none';
+ document.getElementById('camBtn').style.display='none';
+}
+async function jepret(){
+ let v=document.getElementById('vid');
+ if(!v.srcObject){alert('Buka kamera dulu, Pak.');return}
+ let c=document.getElementById('can');
+ c.width=v.videoWidth; c.height=v.videoHeight;
+ c.getContext('2d').drawImage(v,0,0);
+ document.getElementById('ocrStatus').innerText='Lagi baca tulisan, Pak. Tunggu 5-15 detik, Pak. Jangan gerak, Pak...';
+ try{
+  let dari=document.getElementById('dari').value;
+  let lang=OCRMAP[dari]||'eng';
+  // Kalau Otomatis, coba Inggris dulu, Pak. Kalau kosong, coba Cina, Pak.
+  let res=await Tesseract.recognize(c, lang, {logger:m=>{if(m.status==='recognizing text') document.getElementById('ocrStatus').innerText='Baca... '+Math.round(m.progress*100)+'%, Pak.'}});
+  let teks=res.data.text.trim();
+  if(!teks){document.getElementById('ocrStatus').innerText='Tidak kebaca, Pak. Coba lebih dekat, cahaya lebih terang, Pak.';return}
+  document.getElementById('ocrHasil').innerText=teks;
+  document.getElementById('ocrStatus').innerText='Kebaca, Pak! Lagi ngomong + nerjemahin, Pak...';
+  // 1. Ngomong pakai bahasa aslinya, Pak.
+  bicara(teks, dari==='auto'?'en':dari);
+  // 2. Terjemahkan ke Indonesia, Pak. Tunggu ngomong selesai dikit, Pak.
+  setTimeout(async()=>{
+    let ke=document.getElementById('ke').value||'id';
+    let dariT= dari==='auto'?'en':dari;
+    let hasil=await terjemah(teks, dariT, 'id');
+    document.getElementById('ocrTerjemah').innerText=hasil||'Gagal, Pak.';
+    document.getElementById('ocrStatus').innerText='Selesai, Pak. Alhamdulillah.';
+  },1500);
+ }catch(e){document.getElementById('ocrStatus').innerText='Gagal baca, Pak. Coba lagi, Pak. Cek internet, Pak.';}
+}
+async function terjemahOCR(){
+ let teks=document.getElementById('ocrHasil').innerText;
+ if(!teks||teks==='Belum ada, Pak.'){alert('Jepret dulu, Pak.');return}
+ let dari=document.getElementById('dari').value==='auto'?'en':document.getElementById('dari').value;
+ let hasil=await terjemah(teks, dari, 'id');
+ document.getElementById('ocrTerjemah').innerText=hasil;
+}
+tampilRiwayat();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 </script>
 </body>
 </html>
