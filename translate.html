@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Translate - Bapak</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=3">
 <meta name="theme-color" content="#2563eb">
 <style>
 *{box-sizing:border-box;font-family:system-ui,Arial}
@@ -23,12 +23,13 @@ video{width:100%;border-radius:12px;background:#000;display:none}
 canvas{display:none}
 .hasil{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;min-height:60px}
 .badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.edit{border:2px dashed #2563eb;background:#eff6ff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 <h2>🌐 Translate</h2>
-<p class="sub">Indonesia • Inggris • Sunda • Arab • Cina • + Kamera</p>
+<p class="sub">Indonesia • Inggris • Sunda • Arab • Cina • + Kamera V3 Tajam</p>
 
 <div class="card">
 <div class="row">
@@ -44,28 +45,32 @@ canvas{display:none}
 </div>
 
 <div class="card">
-<h3 style="margin:0">📷 2. Kamera - Sorot Tulisan, Baca + Ngomong + Terjemah</h3>
-<p class="small">Cara: Pilih bahasa sumber di atas dulu, Pak. Contoh: Inggris / Cina / Arab. Klik Buka Kamera. Sorot ke tulisan. Klik Jepret. Tunggu 5-15 detik. Dia baca, ngomong, terjemah otomatis, Pak.</p>
+<h3 style="margin:0">📷 2. Kamera V3 - Lebih Tajam + Bisa Diedit</h3>
+<p class="small">BARU: Foto dipotong tengah + diperbesar 2x + kontras naik. Jadi huruf Cina yang tebal jadi kebaca, Pak. Kalau masih salah, Bapak bisa edit sendiri tulisannya, Pak. Baru Terjemahkan.</p>
 <button class="b1" onclick="bukaKamera()">📷 Buka Kamera</button>
 <video id="vid" playsinline autoplay muted></video>
 <canvas id="can"></canvas>
+<!-- Pratinjau hasil tajam, biar Bapak liat fotonya udah jelas apa belum, Pak -->
+<img id="preview" style="width:100%;border-radius:12px;display:none;border:2px solid #2563eb" />
 <div class="flex" style="display:none" id="camBtn">
-<button class="b2" onclick="jepret()">📸 Jepret & Baca</button>
+<button class="b2" onclick="jepret()">📸 Jepret & Baca (Tajam)</button>
 <button class="b3" onclick="tutupKamera()">Tutup Kamera</button>
 </div>
 <p id="ocrStatus" class="small"></p>
-<p class="small">Hasil baca kamera:</p>
-<div class="hasil" id="ocrHasil">Belum ada, Pak.</div>
+<p class="small">Hasil baca kamera - <b>BISA DIEDIT, Pak. Klik di sini, ganti kalau salah, Pak:</b></p>
+<div class="hasil edit" id="ocrHasil" contenteditable="true">Belum ada, Pak.</div>
+<p class="small">Contoh Bapak kemarin: kalau kebaca “Sapi yang gemuk”, ganti jadi “Sheng Niu”, Pak. Kalau kebaca “Kuil”, ganti jadi “Dokter Mata”, Pak.</p>
 <div class="flex"><button class="b5" onclick="dengarkanOCR()">🔊 Dengarkan Aslinya</button><button class="b1" onclick="terjemahOCR()">Terjemahkan ke Indonesia</button></div>
 <p class="small">Hasil terjemahan kamera:</p>
 <div class="hasil" id="ocrTerjemah">Belum ada, Pak.</div>
+<div class="flex"><button class="b2" onclick="jepret()">🔄 Jepret Lagi (Coba Lagi)</button><button class="b4" onclick="bersihOCR()">Bersihkan</button></div>
 </div>
 
 <div class="card">
 <h3 style="margin:0">📜 Riwayat <button class="b3" style="float:right;padding:6px 10px;font-size:12px" onclick="hapusRiwayat()">Hapus Riwayat</button></h3>
 <div id="riwayat"></div>
 </div>
-<p class="small" style="text-align:center">Translate V2 Kamera • Gratis • Butuh internet • Pakai Chrome / Edge</p>
+<p class="small" style="text-align:center">Translate V3 Kamera Tajam • Gratis • Butuh internet • Pakai Chrome / Edge</p>
 
 <script>
 let riwayat=JSON.parse(localStorage.getItem('translate_bapak')||'[]');
@@ -88,7 +93,6 @@ async function terjemah(teksManual, dariManual, keManual){
  if(dari===ke){document.getElementById('hasil').innerText=teks;return teks}
  document.getElementById('hasil').innerText='Lagi nerjemahin, Pak...';
  try{
-  // Sunda tidak ada di MyMemory, Pak. Pakai kamus kecil, Pak. Sisanya pakai internet, Pak.
   if(dari==='su'||ke==='su'){
     let hasil=kamusSunda(teks,dari,ke);
     document.getElementById('hasil').innerText=hasil;
@@ -102,12 +106,9 @@ async function terjemah(teksManual, dariManual, keManual){
  }catch(e){document.getElementById('hasil').innerText='Gagal, Pak. Cek internet, Pak.';return ''}
 }
 function kamusSunda(teks,dari,ke){
- let kamus={'selamat pagi':'wilujeng enjing','apa kabar':'kumaha damang','terima kasih':'hatur nuhun','siapa namamu':'saha nami anjeun','selamat malam':'wilujeng wengi','selamat datang':'wilujeng sumping','bagaimana':'kumaha','saya':'abdi','kamu':'anjeun','makan':'tuang','minum':'nginum'};
+ let kamus={'selamat pagi':'wilujeng enjing','apa kabar':'kumaha damang','terima kasih':'hatur nuhun','siapa namamu':'saha nami anjeun','selamat malam':'wilujeng wengi','selamat datang':'wilujeng sumping'};
  let lower=teks.toLowerCase();
- if(dari==='su'){ // Balik: cari Sunda ke Indonesia, sederhana
-   for(let k in kamus){ if(kamus[k]===lower) return k; }
-   return teks+' (Kamus Sunda masih sedikit, Pak. Coba kata umum, Pak.)';
- }
+ if(dari==='su'){ for(let k in kamus){ if(kamus[k]===lower) return k; } return teks+' (Kamus Sunda masih sedikit, Pak.)'; }
  return kamus[lower]||teks+' (Belum ada di kamus, Pak.)';
 }
 function simpan(asal,hasil,dari,ke){
@@ -136,14 +137,14 @@ function bicara(teks, lang){
 }
 function dengarkan(){let t=document.getElementById('hasil').innerText; if(t) bicara(t, document.getElementById('ke').value);}
 function dengarkanOCR(){let t=document.getElementById('ocrHasil').innerText; if(t && t!=='Belum ada, Pak.') bicara(t, document.getElementById('dari').value==='auto'?'en':document.getElementById('dari').value);}
+function bersihOCR(){document.getElementById('ocrHasil').innerText='Belum ada, Pak.';document.getElementById('ocrTerjemah').innerText='Belum ada, Pak.';document.getElementById('preview').style.display='none';}
 
-// KAMERA - INI YANG BARU, PAK
 async function bukaKamera(){
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
   let v=document.getElementById('vid'); v.srcObject=stream; v.style.display='block';
   document.getElementById('camBtn').style.display='flex';
-  document.getElementById('ocrStatus').innerText='Kamera buka, Pak. Sorot ke tulisan, tahan HP biar tidak goyang, Pak. Cahaya terang, Pak.';
+  document.getElementById('ocrStatus').innerText='Kamera buka, Pak. Deketin, Pak. Penuhin layar, Pak. Tahan jangan goyang, Pak.';
  }catch(e){alert('Kamera tidak izin, Pak. Izinkan kamera di Chrome, Pak.');}
 }
 function tutupKamera(){
@@ -151,43 +152,72 @@ function tutupKamera(){
  document.getElementById('vid').style.display='none';
  document.getElementById('camBtn').style.display='none';
 }
+
+// V3 - TAJEMIN FOTO, PAK. INI KUNCINYA, PAK.
+function tajeminFoto(video){
+ let c=document.getElementById('can');
+ let ctx=c.getContext('2d');
+ // 1. Potong tengah 85%, biar fokus ke kotak, Pak. Bukan ke meja, Pak.
+ let vw=video.videoWidth, vh=video.videoHeight;
+ let cw=vw*0.85, ch=vh*0.85;
+ let sx=(vw-cw)/2, sy=(vh-ch)/2;
+ // 2. Perbesar 2x, biar huruf gede, Pak.
+ c.width=cw*2; c.height=ch*2;
+ ctx.drawImage(video, sx, sy, cw, ch, 0, 0, c.width, c.height);
+ // 3. Kontras naik + hitam putih, biar huruf putih makin jelas, Pak.
+ let img=ctx.getImageData(0,0,c.width,c.height);
+ let d=img.data;
+ for(let i=0;i<d.length;i+=4){
+   let abu=(d[i]+d[i+1]+d[i+2])/3;
+   // Kontras: kalau di atas 128 jadi putih, di bawah jadi hitam, Pak. Lebih tajam, Pak.
+   let v=abu>130?255:abu<90?0:abu;
+   // Naikin kontras dikit, Pak.
+   v=Math.max(0,Math.min(255,(v-128)*1.3+128));
+   d[i]=d[i+1]=d[i+2]=v;
+ }
+ ctx.putImageData(img,0,0);
+ // Tampilkan pratinjau, Pak. Biar Bapak liat, udah tajam apa belum, Pak.
+ let prev=document.getElementById('preview');
+ prev.src=c.toDataURL('image/png');
+ prev.style.display='block';
+ return c;
+}
+
 async function jepret(){
  let v=document.getElementById('vid');
  if(!v.srcObject){alert('Buka kamera dulu, Pak.');return}
- let c=document.getElementById('can');
- c.width=v.videoWidth; c.height=v.videoHeight;
- c.getContext('2d').drawImage(v,0,0);
- document.getElementById('ocrStatus').innerText='Lagi baca tulisan, Pak. Tunggu 5-15 detik, Pak. Jangan gerak, Pak...';
+ document.getElementById('ocrStatus').innerText='Lagi motong + najemin foto, Pak...';
+ let c=tajeminFoto(v);
+ document.getElementById('ocrStatus').innerText='Lagi baca tulisan tajam, Pak. Tunggu 5-15 detik, Pak...';
  try{
   let dari=document.getElementById('dari').value;
   let lang=OCRMAP[dari]||'eng';
-  // Kalau Otomatis, coba Inggris dulu, Pak. Kalau kosong, coba Cina, Pak.
   let res=await Tesseract.recognize(c, lang, {logger:m=>{if(m.status==='recognizing text') document.getElementById('ocrStatus').innerText='Baca... '+Math.round(m.progress*100)+'%, Pak.'}});
   let teks=res.data.text.trim();
   if(!teks){document.getElementById('ocrStatus').innerText='Tidak kebaca, Pak. Coba lebih dekat, cahaya lebih terang, Pak.';return}
   document.getElementById('ocrHasil').innerText=teks;
-  document.getElementById('ocrStatus').innerText='Kebaca, Pak! Lagi ngomong + nerjemahin, Pak...';
-  // 1. Ngomong pakai bahasa aslinya, Pak.
+  document.getElementById('ocrStatus').innerText='Kebaca, Pak! Cek dulu, Pak. Kalau salah, klik tulisannya, edit, Pak. Baru Terjemahkan, Pak.';
   bicara(teks, dari==='auto'?'en':dari);
-  // 2. Terjemahkan ke Indonesia, Pak. Tunggu ngomong selesai dikit, Pak.
   setTimeout(async()=>{
-    let ke=document.getElementById('ke').value||'id';
     let dariT= dari==='auto'?'en':dari;
+    // Jangan langsung terjemah kalau Bapak mau edit, Pak. Kasih waktu 2 detik, Pak. Bapak bisa klik Terjemahkan sendiri, Pak.
+    // Tapi tetap auto-terjemah biar gampang, Pak.
     let hasil=await terjemah(teks, dariT, 'id');
     document.getElementById('ocrTerjemah').innerText=hasil||'Gagal, Pak.';
-    document.getElementById('ocrStatus').innerText='Selesai, Pak. Alhamdulillah.';
+    document.getElementById('ocrStatus').innerText='Selesai, Pak. Kalau salah, edit yang di atas, Pak. Terus klik Terjemahkan ke Indonesia, Pak.';
   },1500);
  }catch(e){document.getElementById('ocrStatus').innerText='Gagal baca, Pak. Coba lagi, Pak. Cek internet, Pak.';}
 }
 async function terjemahOCR(){
- let teks=document.getElementById('ocrHasil').innerText;
+ let teks=document.getElementById('ocrHasil').innerText.trim();
  if(!teks||teks==='Belum ada, Pak.'){alert('Jepret dulu, Pak.');return}
  let dari=document.getElementById('dari').value==='auto'?'en':document.getElementById('dari').value;
+ document.getElementById('ocrTerjemah').innerText='Lagi nerjemahin yang Bapak edit, Pak...';
  let hasil=await terjemah(teks, dari, 'id');
  document.getElementById('ocrTerjemah').innerText=hasil;
 }
 tampilRiwayat();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=3')}
 </script>
 </body>
 </html>
