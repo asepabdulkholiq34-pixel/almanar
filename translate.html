@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Translate - Bapak</title>
-<link rel="manifest" href="manifest.json?v=11">
+<link rel="manifest" href="manifest.json?v=12">
 <meta name="theme-color" content="#2563eb">
 <style>
 *{box-sizing:border-box;font-family:system-ui,Arial}
@@ -16,19 +16,32 @@ h2{text-align:center;color:#2563eb;margin:4px 0 2px}
 select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px}
 textarea{min-height:80px}
 button{padding:12px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px}
-.b1{background:#2563eb;color:white}.b2{background:#facc15}.b3{background:#fecaca}.b4{background:#e2e8f0}.b5{background:#bbf7d0}.b8{background:#16a34a;color:white}.b10{background:#0ea5e9;color:white}
+.b1{background:#2563eb;color:white}.b2{background:#facc15}.b3{background:#fecaca}.b4{background:#e2e8f0}.b5{background:#bbf7d0}.b8{background:#16a34a;color:white}.b10{background:#0ea5e9;color:white}.b11{background:#f97316;color:white}
 .flex{display:flex;gap:8px}.flex button{flex:1}
 .small{color:#64748b;font-size:12px}
 video{width:100%;border-radius:12px;background:#000;display:none}
 canvas{display:none}
 .hasil{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;min-height:50px}
 .badge{display:inline-block;background:#dbeafe;color:#1e40af;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.badge2{display:inline-block;background:#dcfce7;color:#166534;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700}
 .edit{border:2px dashed #2563eb;background:#eff6ff}
+.kamusBox{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;max-height:180px;overflow:auto}
 </style>
 </head>
 <body>
 <h2>🌐 Translate</h2>
-<p class="sub">V11 Lega - Tanpa Tombol Oranye - Cuma Yang Kepake</p>
+<p class="sub">V12 - Kamus Offline Tersimpan di HP - Tanpa Internet Bisa</p>
+
+<div class="card">
+<h3 style="margin:0">📕📗 Kamus Sudah Tersimpan di HP Bapak</h3>
+<p class="small">Ini ide Bapak, Pak. Kamus tidak perlu download lagi, Pak. Sudah di dalam aplikasi, Pak. Kalau Bapak buka aplikasi, kamus langsung kebuka, Pak.</p>
+<p class="small"><span class="badge2">● Kamus Inggris: <b id="jmlEN">0</b> kata</span> <span class="badge2">● Kamus Cina: <b id="jmlZH">0</b> kata</span> <span class="badge">● Kamus Bapak: <b id="jmlHafalan2">0</b> kalimat</span></p>
+<p class="small">Cari di kamus, Pak:</p>
+<div class="row"><input id="cariKamus" placeholder="Ketik: eye / 眼睛 / doctor" style="flex:1;padding:11px;border-radius:10px;border:1px solid #cbd5e1"><button class="b11" onclick="cariDiKamus()">🔍 Cari Kamus</button></div>
+<div id="hasilKamus" class="hasil" style="margin-top:8px">Hasil cari kamus muncul di sini, Pak.</div>
+<div class="flex" style="margin-top:8px"><button class="b4" onclick="lihatKamus('en')">📕 Lihat Kamus Inggris</button><button class="b4" onclick="lihatKamus('zh')">📗 Lihat Kamus Cina</button></div>
+<div id="listKamus" class="kamusBox" style="display:none;margin-top:8px"></div>
+</div>
 
 <div class="card">
 <div class="row">
@@ -36,16 +49,16 @@ canvas{display:none}
 <button onclick="tukar()" style="width:50px">⇄</button>
 <select id="ke"><option value="id">🇮🇩 Indonesia</option><option value="en">🇺🇸 Inggris</option><option value="su">Sunda</option><option value="ar">Arab</option><option value="zh">🇨🇳 Cina</option></select>
 </div>
-<textarea id="teks" placeholder="Ketik di sini... atau pencet 🎤 lalu ngomong"></textarea>
-<div class="flex"><button class="b1" onclick="terjemah()">Terjemahkan</button><button class="b2" onclick="ngomong()">🎤 Ngomong</button><button class="b3" onclick="hapus()">Hapus</button></div>
+<textarea id="teks" placeholder="Ketik di sini..."></textarea>
+<div class="flex"><button class="b1" onclick="terjemah()">Terjemahkan (Cek Kamus Dulu)</button><button class="b2" onclick="ngomong()">🎤 Ngomong</button><button class="b3" onclick="hapus()">Hapus</button></div>
 <div class="hasil" id="hasil">Hasilnya muncul di sini...</div>
 <div class="flex" style="margin-top:8px"><button class="b4" onclick="salin()">📋 Salin</button><button class="b5" onclick="dengarkan()">🔊 Dengarkan</button></div>
+<p class="small" id="sumberTerjemah"></p>
 </div>
 
 <div class="card">
-<h3 style="margin:0">📷 Baca Tulisan Apapun - Cina / Arab / Inggris - Warna Apapun</h3>
-<p class="small">Buka kamera, masukin tulisan ke kotak kuning, Jepret. Dia cek Hafalan Bapak dulu, Pak. Kalau sudah pernah, langsung ingat, Pak. Kalau belum, baru ke internet, Pak.</p>
-<button class="b8" onclick="bukaKamera()">📷 Buka Kamera - Sorot Tulisan Apapun</button>
+<h3 style="margin:0">📷 Baca Tulisan Apapun - Dia Buka Kamus, Pak</h3>
+<button class="b8" onclick="bukaKamera()">📷 Buka Kamera</button>
 <div style="position:relative">
 <video id="vid" playsinline autoplay muted></video>
 <div id="guide" style="display:none;position:absolute;left:8%;top:30%;width:84%;height:35%;pointer-events:none">
@@ -56,32 +69,33 @@ canvas{display:none}
 <canvas id="can"></canvas>
 <img id="preview" style="width:100%;border-radius:12px;display:none;border:2px solid #2563eb" />
 <div class="flex" style="display:none" id="camBtn">
-<button class="b2" onclick="jepret()">📸 Jepret & Cek Hafalan</button>
+<button class="b2" onclick="jepret()">📸 Jepret & Buka Kamus</button>
 <button class="b3" onclick="tutupKamera()">Tutup Kamera</button>
 </div>
 <p id="ocrStatus" class="small"></p>
-<p class="small">Hasil baca kamera - <b>BISA DIEDIT, Pak:</b></p>
+<p class="small">Hasil baca kamera - <b>BISA DIEDIT:</b></p>
 <div class="hasil edit" id="ocrHasil" contenteditable="true">Belum ada, Pak.</div>
-<div class="flex"><button class="b10" onclick="simpanKeHafalan()">💾 Simpan Hasil Ini Ke Hafalan Bapak</button></div>
-<p class="small">Klik ini, Pak. Setelah Bapak benerin, Pak. Biar besok dia ingat, Pak.</p>
-<div class="flex"><button class="b5" onclick="dengarkanOCR()">🔊 Dengarkan Aslinya</button><button class="b1" onclick="terjemahOCR()">Terjemahkan ke Indonesia</button></div>
+<div class="flex"><button class="b10" onclick="simpanKeHafalan()">💾 Simpan Ke Kamus Bapak</button></div>
+<div class="flex"><button class="b5" onclick="dengarkanOCR()">🔊 Dengarkan</button><button class="b1" onclick="terjemahOCR()">Terjemahkan ke Indonesia</button></div>
 <p class="small">Hasil terjemahan kamera:</p>
 <div class="hasil" id="ocrTerjemah">Belum ada, Pak.</div>
 </div>
 
 <div class="card">
-<h3 style="margin:0">🧠 Hafalan Bapak - <span id="jmlHafalan">0</span> Kalimat <button class="b3" style="float:right;padding:6px 10px;font-size:12px" onclick="hapusHafalan()">Hapus Semua</button></h3>
-<p class="small">Ini yang belajar, Pak. Bukan cuma 1, Pak. Bisa nambah terus, Pak. Makin lama makin pintar, Pak.</p>
+<h3 style="margin:0">🧠 Kamus Bapak - <span id="jmlHafalan">0</span> Kalimat <button class="b3" style="float:right;padding:6px 10px;font-size:12px" onclick="hapusHafalan()">Hapus Semua</button></h3>
 <div id="listHafalan"></div>
 </div>
 
-<div class="card">
-<h3 style="margin:0">📜 Riwayat <button class="b3" style="float:right;padding:6px 10px;font-size:12px" onclick="hapusRiwayat()">Hapus Riwayat</button></h3>
-<div id="riwayat"></div>
-</div>
-<p class="small" style="text-align:center">Translate V11 Lega • Tanpa Oranye • Cuma Yang Kepake</p>
-
 <script>
+// ================= KAMUS OFFLINE - TERSIMPAN DI HP, PAK =================
+// Kamus Inggris, Pak. Kata yang sering Bapak pakai, Pak.
+const KAMUS_EN = {
+"eye":"mata","eyes":"mata","doctor":"dokter","medicine":"obat","drug":"obat","head":"kepala","stomach":"perut","tooth":"gigi","nose":"hidung","ear":"telinga","hand":"tangan","foot":"kaki","body":"badan","heart":"jantung","blood":"darah","pain":"sakit","fever":"demam","cough":"batuk","cold":"pilek","hot":"panas","water":"air","food":"makanan","rice":"nasi","eat":"makan","drink":"minum","sleep":"tidur","good":"bagus","bad":"jelek","big":"besar","small":"kecil","new":"baru","old":"tua","man":"laki-laki","woman":"perempuan","child":"anak","mother":"ibu","father":"bapak","friend":"teman","house":"rumah","book":"buku","prayer":"doa","prayers":"doa-doa","collection":"kumpulan","holy":"suci","god":"Allah","morning":"pagi","night":"malam","today":"hari ini","tomorrow":"besok","yesterday":"kemarin","please":"tolong","thank":"terima kasih","love":"cinta","help":"tolong","open":"buka","close":"tutup","read":"baca","write":"tulis","speak":"bicara","listen":"dengar","look":"lihat","go":"pergi","come":"datang","buy":"beli","sell":"jual","cheap":"murah","expensive":"mahal","eye drops":"obat tetes mata","eye doctor":"dokter mata","eye type":"tipe mata"
+};
+// Kamus Cina, Pak. Kata yang sering di kotak obat, Pak.
+const KAMUS_ZH = {
+"眼":"mata","眼睛":"mata","博士":"dokter","医生":"dokter","眼博士":"dokter mata","药":"obat","药品":"obat","眼药":"obat mata","盛":"sheng (nama)","牛":"sapi / niu (nama)","盛牛":"Sheng Niu (merek)","眼部":"bagian mata","眼部型":"tipe mata","型":"tipe / model","头":"kepala","肚":"perut","牙":"gigi","鼻":"hidung","耳":"telinga","手":"tangan","脚":"kaki","身体":"badan","心":"jantung / hati","血":"darah","痛":"sakit","发烧":"demam","咳嗽":"batuk","感冒":"pilek","热":"panas","水":"air","食物":"makanan","米":"nasi / beras","吃":"makan","喝":"minum","睡觉":"tidur","好":"bagus","坏":"jelek","大":"besar","小":"kecil","新":"baru","老":"tua","男":"laki-laki","女":"perempuan","孩子":"anak","妈妈":"ibu","爸爸":"bapak","朋友":"teman","家":"rumah","书":"buku","祈祷":"doa","早上":"pagi","晚上":"malam","今天":"hari ini","明天":"besok","昨天":"kemarin","请":"tolong","谢谢":"terima kasih","爱":"cinta","帮助":"tolong","开":"buka","关":"tutup","读":"baca","写":"tulis","说":"bicara","听":"dengar","看":"lihat","去":"pergi","来":"datang","买":"beli","卖":"jual","便宜":"murah","贵":"mahal"
+};
 let riwayat=JSON.parse(localStorage.getItem('translate_bapak')||'[]');
 let hafalan=JSON.parse(localStorage.getItem('hafalan_bapak')||'[]');
 if(!localStorage.getItem('hafalan_bapak')){
@@ -95,28 +109,66 @@ let stream=null;
 const MAP={id:'id-ID',en:'en-US',su:'id-ID',ar:'ar-SA',zh:'zh-CN'};
 const TTSMAP={id:'id-ID',en:'en-US',su:'id-ID',ar:'ar-SA',zh:'zh-CN'};
 function normal(teks){return teks.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF\u4e00-\u9fff ]/gi,'').trim();}
-function cekHafalan(teks){
+// BUKA KAMUS, PAK. Ini yang Bapak minta, Pak.
+function bukaKamus(teks, dari){
   let n=normal(teks);
+  // 1. Kamus Bapak dulu, Pak.
   let pas=hafalan.find(h=>normal(h.asal)===n);
-  if(pas) return {hasil:pas.hasil, ket:'Ingat! Sudah pernah Bapak simpan, Pak.'};
+  if(pas) return {hasil:pas.hasil, sumber:'🧠 Kamus Bapak (Sudah Pernah Disimpan, Tanpa Internet)'};
   let mirip=hafalan.find(h=>{let hn=normal(h.asal);return hn && (n.includes(hn)||hn.includes(n)) && Math.min(n.length,hn.length)>=3;});
-  if(mirip) return {hasil:mirip.hasil, ket:'Mirip hafalan Bapak, Pak. Asalnya: '+mirip.asal};
+  if(mirip) return {hasil:mirip.hasil, sumber:'🧠 Kamus Bapak (Mirip)'};
+  // 2. Kamus Offline, Pak.
+  if(dari==='en'){
+    if(KAMUS_EN[n]) return {hasil:KAMUS_EN[n], sumber:'📕 Kamus Inggris Offline (Tanpa Internet)'};
+    // Kata per kata, Pak. Contoh: eye doctor -> mata dokter, Pak.
+    let kata=n.split(' ');
+    let hasilKata=kata.map(k=>KAMUS_EN[k]||k);
+    if(hasilKata.join(' ')!==n) return {hasil:hasilKata.join(' '), sumber:'📕 Kamus Inggris Offline - Kata Per Kata'};
+  }
+  if(dari==='zh'){
+    if(KAMUS_ZH[teks.trim()]) return {hasil:KAMUS_ZH[teks.trim()], sumber:'📗 Kamus Cina Offline (Tanpa Internet)'};
+    // Cina per huruf, Pak. Contoh: 眼博士 -> mata + dokter, Pak.
+    let chars=teks.trim().split('');
+    let hasilChars=chars.map(c=>KAMUS_ZH[c]||'').filter(Boolean);
+    if(hasilChars.length>0) return {hasil:hasilChars.join(' - '), sumber:'📗 Kamus Cina Offline - Per Huruf'};
+    // Cari yang mengandung, Pak.
+    let ketemu=Object.keys(KAMUS_ZH).find(k=>teks.includes(k));
+    if(ketemu) return {hasil:KAMUS_ZH[ketemu], sumber:'📗 Kamus Cina Offline'};
+  }
   return null;
+}
+function cariDiKamus(){
+  let q=document.getElementById('cariKamus').value.trim();
+  if(!q){alert('Ketik dulu, Pak.');return}
+  let rEn=bukaKamus(q,'en');
+  let rZh=bukaKamus(q,'zh');
+  let r=rEn||rZh;
+  if(r){document.getElementById('hasilKamus').innerHTML='<b>'+q+'</b> = <span style="color:#2563eb">'+r.hasil+'</span><br><span class="small">'+r.sumber+'</span>';}
+  else{document.getElementById('hasilKamus').innerText='Belum ada di kamus, Pak. Coba Jepret, lalu Simpan Ke Kamus Bapak, Pak.';}
+}
+function lihatKamus(tipe){
+  let box=document.getElementById('listKamus');
+  let kamus=tipe==='en'?KAMUS_EN:KAMUS_ZH;
+  box.style.display='block';
+  box.innerHTML=Object.entries(kamus).map(([k,v])=>`<div><b>${k}</b> = ${v}</div>`).join('');
 }
 function tampilHafalan(){
   document.getElementById('jmlHafalan').innerText=hafalan.length;
-  document.getElementById('listHafalan').innerHTML=hafalan.map((h,i)=>`<div style="border-bottom:1px solid #eee;padding:6px 0"><b>${h.asal}</b> → <span style="color:#2563eb">${h.hasil}</span> <button onclick="hapusHafalanSatu(${i})" style="float:right;background:none;padding:2px 6px">✕</button></div>`).join('')||'Belum ada, Pak. Jepret dulu, Pak. Terus Simpan, Pak.';
+  document.getElementById('jmlHafalan2').innerText=hafalan.length;
+  document.getElementById('jmlEN').innerText=Object.keys(KAMUS_EN).length;
+  document.getElementById('jmlZH').innerText=Object.keys(KAMUS_ZH).length;
+  document.getElementById('listHafalan').innerHTML=hafalan.map((h,i)=>`<div style="border-bottom:1px solid #eee;padding:6px 0"><b>${h.asal}</b> → <span style="color:#2563eb">${h.hasil}</span> <button onclick="hapusHafalanSatu(${i})" style="float:right;background:none;padding:2px 6px">✕</button></div>`).join('')||'Belum ada, Pak.';
 }
 function hapusHafalanSatu(i){hafalan.splice(i,1);localStorage.setItem('hafalan_bapak',JSON.stringify(hafalan));tampilHafalan();}
-function hapusHafalan(){if(confirm('Hapus semua hafalan, Pak?')){hafalan=[];localStorage.setItem('hafalan_bapak',JSON.stringify(hafalan));tampilHafalan();}}
+function hapusHafalan(){if(confirm('Hapus semua Kamus Bapak, Pak?')){hafalan=[];localStorage.setItem('hafalan_bapak',JSON.stringify(hafalan));tampilHafalan();}}
 function simpanKeHafalan(){
   let asal=document.getElementById('ocrHasil').innerText.trim();
   let hasil=document.getElementById('ocrTerjemah').innerText.trim();
   if(!asal||asal==='Belum ada, Pak.'||asal.includes('Belum Jepret')){alert('Jepret dulu, Pak.');return}
-  if(!hasil||hasil==='Belum ada, Pak.'){alert('Terjemahkan dulu, Pak. Baru simpan, Pak.');return}
+  if(!hasil||hasil==='Belum ada, Pak.'){alert('Terjemahkan dulu, Pak.');return}
   let sudah=hafalan.find(h=>normal(h.asal)===normal(asal));
   if(sudah){sudah.hasil=hasil;alert('Sudah ada, Pak. Diperbarui, Pak.');}
-  else{hafalan.unshift({asal,hasil,dari:document.getElementById('dari').value});alert('Disimpan, Pak. Besok kalau ketemu lagi, langsung ingat, Pak.');}
+  else{hafalan.unshift({asal,hasil,dari:document.getElementById('dari').value});alert('Masuk Kamus Bapak, Pak. Besok langsung ingat, Pak.');}
   localStorage.setItem('hafalan_bapak',JSON.stringify(hafalan));
   tampilHafalan();
 }
@@ -127,28 +179,29 @@ async function terjemah(teksManual, dariManual, keManual){
  let dari=dariManual||document.getElementById('dari').value;
  let ke=keManual||document.getElementById('ke').value;
  if(!teks){alert('Ketik dulu, Pak.');return ''}
- let h=cekHafalan(teks);
- if(h){document.getElementById('hasil').innerText=h.hasil+' (Dari hafalan Bapak, Pak.)';simpan(teks,h.hasil,dari,ke);return h.hasil;}
+ // BUKA KAMUS DULU, PAK. Sesuai permintaan Bapak, Pak.
+ let k=bukaKamus(teks,dari);
+ if(k){
+   document.getElementById('hasil').innerText=k.hasil;
+   document.getElementById('sumberTerjemah').innerText=k.sumber;
+   simpan(teks,k.hasil,dari,ke); return k.hasil;
+ }
  if(dari===ke){document.getElementById('hasil').innerText=teks;return teks}
- document.getElementById('hasil').innerText='Lagi nerjemahin, Pak...';
+ document.getElementById('hasil').innerText='Tidak ada di kamus, Pak. Lagi ke internet, Pak...';
  try{
   let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(teks)+'&langpair='+dari+'|'+ke);
   let j=await r.json();
-  let hasil=j.responseData.translatedText||'Gagal, coba lagi, Pak.';
-  document.getElementById('hasil').innerText=hasil; simpan(teks,hasil,dari,ke); return hasil;
- }catch(e){document.getElementById('hasil').innerText='Gagal, Pak. Cek internet, Pak.';return ''}
+  let hasil=j.responseData.translatedText||'Gagal, Pak.';
+  document.getElementById('hasil').innerText=hasil;
+  document.getElementById('sumberTerjemah').innerText='🌐 Internet (Tidak ada di kamus, Pak. Kalau bener, simpan ke Kamus Bapak, Pak.)';
+  simpan(teks,hasil,dari,ke); return hasil;
+ }catch(e){document.getElementById('hasil').innerText='Gagal, Pak. Tidak ada internet, dan tidak ada di kamus, Pak.';return ''}
 }
 function simpan(asal,hasil,dari,ke){
  riwayat.unshift({asal,hasil,dari,ke,jam:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
  riwayat=riwayat.slice(0,20);
  localStorage.setItem('translate_bapak',JSON.stringify(riwayat));
- tampilRiwayat();
 }
-function tampilRiwayat(){
- document.getElementById('riwayat').innerHTML=riwayat.map((r,i)=>`<div style="border-bottom:1px solid #eee;padding:8px 0"><span class="badge">${r.dari} → ${r.ke} • ${r.jam}</span><br><b>${r.asal}</b><br><span style="color:#2563eb">— ${r.hasil}</span> <button onclick="hapusSatu(${i})" style="float:right;background:none">✕</button></div>`).join('')||'Belum ada, Pak.';
-}
-function hapusSatu(i){riwayat.splice(i,1);localStorage.setItem('translate_bapak',JSON.stringify(riwayat));tampilRiwayat();}
-function hapusRiwayat(){if(confirm('Hapus semua, Pak?')){riwayat=[];localStorage.removeItem('translate_bapak');tampilRiwayat();}}
 function salin(){let t=document.getElementById('hasil').innerText;navigator.clipboard.writeText(t);alert('Disalin, Pak.');}
 function ngomong(){
  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -162,22 +215,17 @@ function dengarkanOCR(){let t=document.getElementById('ocrHasil').innerText; if(
 function bersihOCR(){document.getElementById('ocrHasil').innerText='Belum ada, Pak.';document.getElementById('ocrTerjemah').innerText='Belum ada, Pak.';document.getElementById('preview').style.display='none';}
 async function bukaKamera(){
  try{
-  document.getElementById('ocrHasil').innerText='Belum Jepret, Pak. Sorot dulu, Pak.';
+  document.getElementById('ocrHasil').innerText='Belum Jepret, Pak.';
   document.getElementById('ocrTerjemah').innerText='Belum ada, Pak.';
   document.getElementById('preview').style.display='none';
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
   let v=document.getElementById('vid'); v.srcObject=stream; v.style.display='block';
   document.getElementById('camBtn').style.display='flex';
   document.getElementById('guide').style.display='block';
-  document.getElementById('ocrStatus').innerText='Kamera buka, Pak. Hasil lama sudah dihapus, Pak.';
+  document.getElementById('ocrStatus').innerText='Kamera buka, Pak.';
  }catch(e){alert('Kamera tidak izin, Pak.');}
 }
-function tutupKamera(){
- if(stream){stream.getTracks().forEach(t=>t.stop());}
- document.getElementById('vid').style.display='none';
- document.getElementById('camBtn').style.display='none';
- document.getElementById('guide').style.display='none';
-}
+function tutupKamera(){if(stream){stream.getTracks().forEach(t=>t.stop());}document.getElementById('vid').style.display='none';document.getElementById('camBtn').style.display='none';document.getElementById('guide').style.display='none';}
 function potongSesuaiKotak(video){
  let c=document.getElementById('can'); let ctx=c.getContext('2d');
  let vw=video.videoWidth, vh=video.videoHeight;
@@ -193,7 +241,7 @@ async function jepret(){
  bersihOCR();
  let dari=document.getElementById('dari').value;
  let c=potongSesuaiKotak(v);
- document.getElementById('ocrStatus').innerText='Lagi baca, Pak. Nanti cek hafalan Bapak dulu, Pak...';
+ document.getElementById('ocrStatus').innerText='Lagi baca, Pak. Nanti buka kamus, Pak...';
  try{
   let base64=c.toDataURL('image/jpeg',0.9);
   let fd=new FormData(); fd.append('base64Image',base64);
@@ -202,32 +250,32 @@ async function jepret(){
   let r=await fetch('https://api.ocr.space/parse/image',{method:'POST',body:fd});
   let j=await r.json();
   let teks=(j.ParsedResults && j.ParsedResults[0] && j.ParsedResults[0].ParsedText||'').trim();
-  if(!teks||teks.length<2){document.getElementById('ocrStatus').innerText='OCR bingung, Pak. Coba lagi, Pak.';return;}
+  if(!teks||teks.length<2){document.getElementById('ocrStatus').innerText='OCR bingung, Pak.';return;}
   document.getElementById('ocrHasil').innerText=teks;
-  let h=cekHafalan(teks);
-  if(h){
-    document.getElementById('ocrTerjemah').innerText=h.hasil+' (Dari hafalan Bapak, Pak.)';
-    document.getElementById('ocrStatus').innerText='Ingat, Pak! Sudah pernah Bapak simpan, Pak.';
+  let k=bukaKamus(teks,dari);
+  if(k){
+    document.getElementById('ocrTerjemah').innerText=k.hasil+' ('+k.sumber+')';
+    document.getElementById('ocrStatus').innerText='Ketemu di kamus, Pak! Tanpa internet, Pak.';
     bicara(teks,dari); return;
   }
-  document.getElementById('ocrStatus').innerText='Belum ada di hafalan, Pak. Lagi nerjemahin, Pak...';
+  document.getElementById('ocrStatus').innerText='Tidak ada di kamus, Pak. Lagi ke internet, Pak...';
   bicara(teks,dari);
   let hasil=await terjemah(teks,dari,'id');
   document.getElementById('ocrTerjemah').innerText=hasil||'Gagal, Pak.';
-  document.getElementById('ocrStatus').innerText='Selesai, Pak. Kalau bener, klik Simpan ke Hafalan, Pak.';
- }catch(e){document.getElementById('ocrStatus').innerText='Gagal, Pak. Coba lagi, Pak.';}
+  document.getElementById('ocrStatus').innerText='Selesai, Pak. Kalau bener, klik Simpan Ke Kamus Bapak, Pak.';
+ }catch(e){document.getElementById('ocrStatus').innerText='Gagal, Pak. Kalau tidak ada internet, cek kamus di atas, Pak.';}
 }
 async function terjemahOCR(){
  let teks=document.getElementById('ocrHasil').innerText.trim();
  if(!teks||teks==='Belum ada, Pak.'){alert('Jepret dulu, Pak.');return}
  let dari=document.getElementById('dari').value;
- let h=cekHafalan(teks);
- if(h){document.getElementById('ocrTerjemah').innerText=h.hasil+' (Dari hafalan Bapak, Pak.)';return;}
+ let k=bukaKamus(teks,dari);
+ if(k){document.getElementById('ocrTerjemah').innerText=k.hasil+' ('+k.sumber+')';return;}
  let hasil=await terjemah(teks,dari,'id');
  document.getElementById('ocrTerjemah').innerText=hasil;
 }
-tampilHafalan(); tampilRiwayat();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=11')}
+tampilHafalan();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=12')}
 </script>
 </body>
 </html>
