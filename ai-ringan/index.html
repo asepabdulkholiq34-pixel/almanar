@@ -85,6 +85,25 @@ function simpanKeHP(){
 
 // ===== MODUL MATEMATIKA - NGITUNG SENDIRI, TANPA DIAJARI =====
 function hitungMatematika(teks){
+  // RUMUS SISA BAGI - BARU! Biar bisa jawab angka berapapun
+  let tSisa = teks.toLowerCase();
+  // Cari pola: 156 dibagi 9 sisa berapa / 785 dibagi 9 sisa / 156 : 9 sisa
+  let mSisa = tSisa.match(/(\d+)\s*(dibagi|bagi|:|\/)\s*(\d+).*sisa/);
+  if(mSisa){
+    let angka = parseInt(mSisa[1]);
+    let pembagi = parseInt(mSisa[3]);
+    let hasilBagi = Math.floor(angka / pembagi);
+    let sisa = angka % pembagi;
+    // Hitung cara jumlah angka untuk bagi 9
+    let cara = '';
+    if(pembagi === 9){
+      let digits = String(angka).split('').join('+');
+      let jumlah = String(angka).split('').reduce((a,b)=>a+parseInt(b),0);
+      cara = `\n\nCara cepat bagi 9: ${digits} = ${jumlah}. Jadi sisanya ${sisa}.`;
+    }
+    return `Hasilnya ${sisa}.\n\nCaranya: ${angka} : ${pembagi} = ${hasilBagi} sisa ${sisa}, karena ${hasilBagi} x ${pembagi} = ${hasilBagi*pembagi}, ${angka} - ${hasilBagi*pembagi} = ${sisa}.${cara}`;
+  }
+  // ... kode lama yang di bawah jangan dihapus, lanjutkan seperti biasa
   let t = teks.toLowerCase().replace(/berapa|berapakah|hasilnya|tolong|hitung|hitunglah|\?/g,'').trim();
   t = t.replace(/pangkat/g,'^').replace(/kali|dikali|×/g,'*').replace(/bagi|dibagi|:/g,'/').replace(/tambah|ditambah/g,'+').replace(/kurang|dikurangi/g,'-').replace(/persen/g,'%').replace(/,/g,'.');
 
