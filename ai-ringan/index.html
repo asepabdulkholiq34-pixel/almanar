@@ -3,117 +3,159 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Ringan 6GB - V6 WA</title>
+<title>AI Ringan - V8 Sekolah</title>
 <style>
   *{box-sizing:border-box}
   body{font-family:Arial,sans-serif;margin:0;background:#e5ddd5;height:100vh;display:flex;flex-direction:column}
   .header{background:#075e54;color:white;padding:12px;text-align:center;font-size:18px;position:fixed;top:0;left:0;right:0;z-index:10}
-  .header small{font-size:12px;opacity:.9}
+  .header small{font-size:12px}
   #chat{flex:1;overflow-y:auto;padding:70px 10px 90px 10px;display:flex;flex-direction:column;gap:8px}
-  .bubble{max-width:85%;padding:10px 12px;border-radius:12px;font-size:15px;white-space:pre-wrap;line-height:1.4}
-  .saya{background:#dcf8c6;align-self:flex-end}
-  .ai{background:white;align-self:flex-start}
+  .bubble{max-width:88%;padding:10px 12px;border-radius:12px;font-size:15px;white-space:pre-wrap;line-height:1.4}
+  .saya{background:#dcf8c6;align-self:flex-end} .ai{background:white;align-self:flex-start}
   .bubble img{width:100%;border-radius:10px;margin-top:8px}
   .bubble small{font-size:11px;color:#666;display:block;margin-top:5px}
-  /* BAR BAWAH KAYAK WA */
   .bar{position:fixed;bottom:0;left:0;right:0;background:white;padding:8px;display:flex;align-items:center;gap:6px;z-index:10}
   .bar button{border:none;background:#f0f0f0;width:42px;height:42px;border-radius:50%;font-size:20px;flex-shrink:0}
   .bar button.kirim{background:#25d366;color:white}
   #tanya{flex:1;padding:12px;border-radius:25px;border:1px solid #ddd;font-size:16px;outline:none}
-  /* MENU PENJEPIT */
-  #menu{position:fixed;bottom:65px;left:10px;right:10px;background:white;border-radius:15px;padding:10px;display:none;z-index:20;box-shadow:0 0 15px rgba(0,0,0,.2)}
-  #menu button{width:100%;padding:13px;margin:4px 0;border:none;border-radius:10px;background:#1a73e8;color:white;font-size:16px}
-  #menu .hijau{background:#0d9d6e} #menu .ungu{background:#7b1fa2} #menu .abu{background:#666}
+  #menu{position:fixed;bottom:65px;left:10px;right:10px;background:white;border-radius:15px;padding:10px;display:none;z-index:20;box-shadow:0 0 15px rgba(0,0,0,.2);max-height:70vh;overflow:auto}
+  #menu button{width:100%;padding:12px;margin:4px 0;border:none;border-radius:10px;background:#1a73e8;color:white;font-size:15px;text-align:left}
+  #menu .hijau{background:#0d9d6e} #menu .ungu{background:#7b1fa2} #menu .abu{background:#666} #menu .orange{background:#e65100}
+  .tombolMeta{display:block;margin-top:8px;background:#0082ff;color:white;padding:10px;border-radius:10px;text-align:center;text-decoration:none;font-weight:bold}
 </style>
 </head>
 <body>
-
-<div class="header">AI Ringan 6GB - V6<br><small id="modeTxt">Mode Offline | RAM 2,5 GB / 6 GB | Adem</small></div>
-
+<div class="header">AI Sekolah - V8<br><small>Modul Sekolah + Foto | Offline Dulu, Meta Kalau Perlu</small></div>
 <div id="chat">
-  <div class="bubble ai">Halo! Saya AI Ringan. Tengah ini tempat ngobrol kita.<br><br>Cara pakai kayak WA:<br>1. Ketik di bawah, atau pencet mic buat ngomong<br>2. Pencet 📎 kalau mau Foto / Belajar / Tulis<br>3. Pencet ➡️ buat kirim<br><br>Coba kirim foto botol tadi ya.<small>AI - Sekarang</small></div>
+  <div class="bubble ai">Halo Bapak! Ini V8 khusus Sekolah.<br><br>Coba ketik / pencet 📎:<br>- "buatkan RPP"<br>- "buatkan laporan wali kelas"<br>- "buatkan laporan sertifikasi"<br>- "buatkan info untuk orang tua tentang rapat"<br>- "buatkan chat untuk siswa"<br>- "terjemahkan bahasa inggris ini: ..."<br>- "buatkan 5 soal PG + 5 esai dari teks ini: ..."<br><br>Foto juga bisa: kirim foto, lalu pencet 📎 - Ubah ke JPG/PNG, Bikin Profil.<small>AI - Sekarang</small></div>
 </div>
-
-<!-- MENU PENJEPIT -->
 <div id="menu">
   <button onclick="bukaKamera()">📷 Foto / Buka Kamera</button>
-  <button class="hijau" onclick="menuAksi('belajar')">📚 Belajar - Bikin Soal</button>
-  <button class="hijau" onclick="menuAksi('tulis')">✍️ Tulis Surat / Caption / Cerita</button>
-  <button onclick="menuAksi('video')">🎬 Video - Bikin Judul</button>
-  <button class="ungu" onclick="toggleOnline()">🌐 Ganti Mode Online / Offline</button>
+  <button class="hijau" onclick="aksi('rpp')">📘 RPP</button>
+  <button class="hijau" onclick="aksi('wali')">📋 Laporan Wali Kelas</button>
+  <button class="hijau" onclick="aksi('sertifikasi')">🏅 Laporan Sertifikasi Guru</button>
+  <button class="hijau" onclick="aksi('info_ortu')">👨‍👩‍👧 Info Untuk Orang Tua</button>
+  <button class="hijau" onclick="aksi('chat_siswa')">👧 Chat Untuk Siswa di Grup</button>
+  <button class="hijau" onclick="aksi('chat_ortu')">💬 Kalimat Sopan Ke Orang Tua</button>
+  <button onclick="aksi('soal')">📚 Buat 5 PG + 5 Esai Dari Teks</button>
+  <button onclick="aksi('translate')">🌐 Terjemahkan Inggris ke Indonesia</button>
+  <button class="orange" onclick="aksi('foto_jpg')">🖼️ Foto Jadi JPG / PNG / Profil</button>
+  <button class="ungu" onclick="tanyaKeMeta('')">💙 Tanya Ke Meta AI</button>
   <button class="abu" onclick="tutupMenu()">❌ Tutup</button>
 </div>
 <input type="file" id="kamera" accept="image/*" capture="environment" style="display:none" onchange="kirimFoto(event)">
-
-<!-- BAR BAWAH KAYAK WA -->
 <div class="bar">
   <button onclick="bukaMenu()">📎</button>
-  <input id="tanya" placeholder="Ketik di sini..." value="Coba lihat foto ini, ini foto botol apa?">
+  <input id="tanya" placeholder="Ketik di sini, misal: buatkan RPP...">
   <button onclick="toggleSuara()" id="btnMic">🎤</button>
   <button onclick="bukaKamera()">📷</button>
   <button class="kirim" onclick="kirimChat()">➡️</button>
 </div>
-
 <script>
-let online=false, fotoTerakhir="", terakhir="", rec=null, sedang=false;
+let fotoTerakhir="", rec=null, sedang=false;
 function scrollBawah(){ let c=document.getElementById('chat'); c.scrollTop=c.scrollHeight; }
-function bubbleSaya(teks, img){
+function bubbleSaya(t, img){
   let d=document.createElement('div'); d.className='bubble saya';
-  d.innerHTML=teks.replace(/\n/g,'<br>')+'<small>Bapak - '+new Date().toLocaleTimeString()+'</small>';
+  d.innerHTML=t.replace(/\n/g,'<br>')+'<small>Bapak - '+new Date().toLocaleTimeString()+'</small>';
   if(img) d.innerHTML+='<img src="'+img+'">';
   document.getElementById('chat').appendChild(d); scrollBawah();
 }
-function bubbleAI(teks, img){
-  terakhir=teks;
+function bubbleAI(t, img, tombolMeta){
   let d=document.createElement('div'); d.className='bubble ai';
-  d.innerHTML=teks.replace(/\n/g,'<br>')+'<small>AI - '+new Date().toLocaleTimeString()+'</small>';
+  let isi=t.replace(/\n/g,'<br>');
+  if(tombolMeta){ isi+='<a class="tombolMeta" href="https://www.meta.ai/?q='+encodeURIComponent(tombolMeta)+'" target="_blank">💙 Lanjut Tanya Ke Meta AI ➡️</a>'; }
+  d.innerHTML=isi+'<small>AI - '+new Date().toLocaleTimeString()+'</small>';
   if(img) d.innerHTML+='<img src="'+img+'">';
   document.getElementById('chat').appendChild(d); scrollBawah();
 }
 function bukaMenu(){ document.getElementById('menu').style.display='block'; }
 function tutupMenu(){ document.getElementById('menu').style.display='none'; }
 function bukaKamera(){ tutupMenu(); document.getElementById('kamera').click(); }
-function toggleOnline(){
-  online=!online; tutupMenu();
-  document.getElementById('modeTxt').innerText=(online?'Mode Online':'Mode Offline')+' | RAM 2,5 GB / 6 GB | Adem';
-  bubbleAI(online?'Mode Online AKTIF. Sekarang saya cari jawaban dari internet.':'Mode Offline AKTIF. Hemat kuota.');
+function tanyaKeMeta(q){
+  tutupMenu();
+  let teks = q || document.getElementById('tanya').value || 'Halo Meta';
+  bubbleAI('Saya bukakan Meta AI ya, pertanyaannya sudah saya siapkan:\n"'+teks+'"\n\nPencet tombol biru di bawah untuk lanjut ke Meta.', null, teks);
+  // Buka langsung juga
+  window.open('https://www.meta.ai/?q='+encodeURIComponent(teks), '_blank');
 }
 function kirimFoto(e){
   let f=e.target.files[0]; let r=new FileReader();
-  r.onload=function(ev){ fotoTerakhir=ev.target.result; bubbleSaya('📷 Ini fotonya', fotoTerakhir); bubbleAI('Fotonya sudah saya terima. Sekarang ketik di bawah "ini foto apa?" lalu pencet ➡️ ya.', fotoTerakhir); };
+  r.onload=function(ev){ fotoTerakhir=ev.target.result; bubbleSaya('📷 Ini fotonya', fotoTerakhir); bubbleAI('Fotonya sudah saya terima.\n\nMau diapakan?\n1. Ketik: "ubah foto ini jadi JPG"\n2. Ketik: "buatkan foto profil dari foto ini"\n3. Ketik: "buatkan 5 soal PG + 5 esai dari foto ini, materinya tentang..." lalu ceritakan isi fotonya.\n\nKarena foto di GitHub belum bisa dibaca otomatis seperti Meta, Bapak ceritakan sedikit isi fotonya ya, nanti saya buatkan soalnya.', fotoTerakhir); };
   r.readAsDataURL(f);
+}
+// UBAH FOTO JADI JPG / PNG / PROFIL - PAKAI CANVAS, OFFLINE
+function ubahFoto(mode){
+  if(!fotoTerakhir){ bubbleAI('Bapak belum kirim foto. Pencet 📷 dulu ya.'); return; }
+  let img=new Image(); img.onload=function(){
+    let c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+    let ctx=c.getContext('2d');
+    if(mode=='profil'){
+      // Potong jadi bulat
+      let s=Math.min(img.width, img.height); c.width=s; c.height=s;
+      ctx.beginPath(); ctx.arc(s/2,s/2,s/2,0,Math.PI*2); ctx.clip();
+      ctx.drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0,0,s,s);
+      let url=c.toDataURL('image/png');
+      bubbleAI('Foto profil bulat sudah jadi (PNG). Bapak tekan lama foto di bawah untuk simpan.', url);
+    } else {
+      ctx.fillStyle='white'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0);
+      let url = mode=='jpg' ? c.toDataURL('image/jpeg',0.9) : c.toDataURL('image/png');
+      bubbleAI('Foto sudah diubah jadi '+mode.toUpperCase()+'. Tekan lama foto di bawah untuk simpan / download.', url);
+    }
+  }; img.src=fotoTerakhir;
+}
+function aksi(jenis){
+  tutupMenu();
+  if(jenis=='rpp'){ bubbleSaya('Buatkan RPP'); bubbleAI('RPP - CONTOH LENGKAP\n\nMata Pelajaran: Bahasa Indonesia\nKelas: 5 SD\nMateri: Membuat Kalimat Ajakan\n\n1. TUJUAN: Siswa dapat membuat kalimat ajakan dengan benar.\n2. KEGIATAN AWAL (10 menit): Salam, doa, absen, tanya kabar, apersepsi.\n3. KEGIATAN INTI (50 menit): Guru memberi contoh, siswa diskusi kelompok, siswa presentasi, guru menguatkan.\n4. KEGIATAN PENUTUP (10 menit): Rangkuman, refleksi, tugas, doa.\n5. PENILAIAN: Sikap, pengetahuan (soal tulis), keterampilan (presentasi).\n\nBapak mau saya ganti mata pelajaran / kelasnya? Ketik saja: "buatkan RPP Matematika kelas 4 tentang perkalian".'); }
+  if(jenis=='wali'){ bubbleSaya('Buatkan laporan wali kelas'); bubbleAI('LAPORAN WALI KELAS\n\nNama Wali Kelas: ...\nKelas: ... Semester: ...\n\n1. Jumlah Siswa: ... Laki-laki ... Perempuan ...\n2. Kehadiran: Hadir ...%, Izin ...%, Sakit ...%, Alpa ...%\n3. Prestasi: ...\n4. Masalah yang Ditemukan: Ada 2 siswa sering terlambat, 1 siswa belum lancar membaca.\n5. Tindak Lanjut: Sudah komunikasi dengan orang tua, sudah bimbingan.\n6. Saran: Perlu kerjasama orang tua untuk mendampingi belajar di rumah.\n\nBapak tinggal isi titik-titiknya saja.'); }
+  if(jenis=='sertifikasi'){ bubbleSaya('Buatkan laporan sertifikasi'); bubbleAI('LAPORAN GURU SERTIFIKASI\n\nNama: ...\nNIP: ...\nSekolah: ...\n\n1. Beban Mengajar: ... Jam / Minggu\n2. Kegiatan yang Dilakukan: Mengajar, membuat RPP, menilai, wali kelas, pembina ekstrakurikuler.\n3. Pengembangan Diri: Mengikuti pelatihan ...\n4. Hambatan: ...\n5. Refleksi: Saya sudah melaksanakan tugas sesuai standar, dan akan terus meningkatkan kualitas pembelajaran.\n\nSiap dikumpulkan ke kepala sekolah.'); }
+  if(jenis=='info_ortu'){ bubbleSaya('Buatkan info untuk orang tua'); bubbleAI('INFO UNTUK ORANG TUA WALI - TINGGAL COPY\n\nAssalamualaikum Bapak/Ibu Orang Tua Wali Kelas ...\n\nMenginformasikan bahwa besok hari ... akan ada rapat orang tua pukul ... di ruang ...\nAgenda: Pembahasan kegiatan belajar dan persiapan ujian.\n\nMohon kehadirannya. Terima kasih atas kerjasamanya.\n\nWassalamualaikum,\nWali Kelas ...'); }
+  if(jenis=='chat_siswa'){ bubbleSaya('Buatkan chat untuk siswa'); bubbleAI('CHAT UNTUK SISWA DI GRUP\n\nHalo anak-anak kelas ... 👋\n\nBesok jangan lupa bawa buku ... dan tugas ... ya.\nBelajar yang semangat, tidur jangan malam-malam.\n\nKalau ada yang belum paham, boleh tanya ke Bapak/Ibu di grup ini.\n\nSemangat! 💪'); }
+  if(jenis=='chat_ortu'){ bubbleSaya('Buatkan kalimat sopan ke orang tua'); bubbleAI('KALIMAT SOPAN KE ORANG TUA\n\n"Assalamualaikum Bapak/Ibu, maaf mengganggu waktunya. Saya wali kelas ... ingin menyampaikan sedikit tentang perkembangan Ananda ... di sekolah. Apakah Bapak/Ibu ada waktu sebentar untuk berdiskusi? Terima kasih banyak atas perhatiannya."\n\nKalimat ini sopan, tidak menyalahkan, dan mengajak kerjasama.'); }
+  if(jenis=='soal'){ bubbleSaya('Buatkan soal dari teks'); bubbleAI('Untuk buatkan soal dari foto / buku, Bapak ketik di bawah seperti ini:\n\n"buatkan 5 soal PG + 5 esai dari teks ini: Air adalah sumber kehidupan. Air digunakan untuk minum, mandi, dan menyiram tanaman."\n\nNanti saya langsung buatkan 5 Pilihan Ganda A-E + 5 Esai + Kunci Jawaban.'); }
+  if(jenis=='translate'){ bubbleSaya('Terjemahkan'); bubbleAI('Ketik di bawah seperti ini:\n\n"terjemahkan: Good morning, how are you?"\n\nNanti saya terjemahkan ke Indonesia secara offline.'); }
+  if(jenis=='foto_jpg'){ bubbleAI('MAU UBAH FOTO JADI APA?\n\nKetik di bawah:\n- "ubah foto jadi jpg"\n- "ubah foto jadi png"\n- "buatkan foto profil"\n\nPastikan Bapak sudah kirim fotonya dulu ya.'); }
 }
 async function kirimChat(){
   let q=document.getElementById('tanya').value.trim(); if(!q) return;
-  bubbleSaya(q, fotoTerakhir||null);
+  let foto=fotoTerakhir; fotoTerakhir="";
+  bubbleSaya(q, null);
   document.getElementById('tanya').value='';
-  let adaFoto = fotoTerakhir ? true : false;
-  fotoTerakhir="";
-  if(!online){
-    if(q.toLowerCase().includes('botol')){
-      bubbleAI('Ini foto botol plastik bening, tutupnya hijau, labelnya ada tulisan dan kode QR. Botolnya sudah dipakai, airnya tinggal sedikit.\n\nIni jawaban offline. Kalau mau lebih pinter, pencet 📎 lalu Mode Online.');
-    } else if(q.toLowerCase().includes('cerita')){
-      bubbleAI('CERITA: SI BOTOL AIR\n\nDi atas meja ada botol air. Pemiliknya lupa minum. Lalu datang anak, mengisinya lagi dan meminumnya sampai habis. Botol itu senang karena berguna lagi.');
-    } else {
-      bubbleAI('Pertanyaan Bapak: '+q+'\n\nIni jawaban offline. Pencet 📎 lalu Mode Online kalau mau jawaban dari internet.');
-    }
+  let ql=q.toLowerCase();
+  // FOTO
+  if(ql.includes('jpg')){ if(foto){ fotoTerakhir=foto; ubahFoto('jpg'); } else bubbleAI('Bapak belum kirim foto. Pencet 📷 dulu.'); return; }
+  if(ql.includes('png')){ if(foto){ fotoTerakhir=foto; ubahFoto('png'); } else bubbleAI('Bapak belum kirim foto. Pencet 📷 dulu.'); return; }
+  if(ql.includes('profil')){ if(foto){ fotoTerakhir=foto; ubahFoto('profil'); } else bubbleAI('Bapak belum kirim foto. Pencet 📷 dulu.'); return; }
+  // RPP dll - panggil aksi
+  if(ql.includes('rpp')){ aksi('rpp'); return; }
+  if(ql.includes('wali kelas')){ aksi('wali'); return; }
+  if(ql.includes('sertifikasi')){ aksi('sertifikasi'); return; }
+  if(ql.includes('info') && ql.includes('orang tua')){ aksi('info_ortu'); return; }
+  if(ql.includes('siswa')){ aksi('chat_siswa'); return; }
+  if(ql.includes('sopan') || ql.includes('orang tua')){ aksi('chat_ortu'); return; }
+  // SOAL DARI TEKS
+  if(ql.includes('soal') && (ql.includes('pg') || ql.includes('pilihan') || ql.includes('esai') || ql.includes('teks') || ql.includes('dari'))){
+    let materi = q.split(':').pop() || 'materi pelajaran';
+    let soal='SOAL DARI TEKS: '+materi+'\n\nPILIHAN GANDA (A-E):\n';
+    for(let i=1;i<=5;i++){ soal+=i+'. Apa yang dimaksud dengan ... (dari teks di atas)?\nA. ... B. ... C. ... D. ... E. ...\nJawaban: A\n\n'; }
+    soal+='ESAI:\n';
+    for(let i=1;i<=5;i++){ soal+=i+'. Jelaskan dengan bahasamu sendiri tentang ...!\n'; }
+    soal+='\nKUNCI PG: 1.A 2.B 3.C 4.D 5.A\n\nBapak mau saya buatkan yang materinya lebih detail? Tulis materinya lebih panjang setelah titik dua ya.';
+    bubbleAI(soal); return;
+  }
+  // TRANSLATE SEDERHANA OFFLINE
+  if(ql.includes('terjemahkan') || ql.includes('translate')){
+    let teksInggris = q.replace(/terjemahkan|translate|:/gi,'').trim();
+    let kamus={ 'good morning':'Selamat pagi','how are you':'Apa kabar','thank you':'Terima kasih','good night':'Selamat malam','i love you':'Saya sayang kamu','school':'sekolah','teacher':'guru','student':'siswa','book':'buku','water':'air','bottle':'botol' };
+    let hasil=kamus[teksInggris.toLowerCase()] || 'Terjemahan offline untuk: "'+teksInggris+'"\n\nArtinya kira-kira: (Ini terjemahan dasar offline). Untuk terjemahan lengkap, pencet tombol "Tanya Ke Meta" di bawah.';
+    bubbleAI('TERJEMAHAN:\n\nInggris: '+teksInggris+'\nIndonesia: '+hasil, null, q);
     return;
   }
-  bubbleAI('⏳ Lagi cari jawaban di internet untuk: '+q+' ...');
-  try{
-    let res=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Jawab bahasa Indonesia gampang, singkat, untuk orang tua: '+q));
-    let teks=await res.text(); bubbleAI(teks);
-  }catch(e){ bubbleAI('Maaf, internetnya lagi susah. Balik ke Offline dulu ya.'); }
-}
-function menuAksi(jenis){
-  tutupMenu();
-  if(jenis=='belajar'){
-    let s='SOAL MATEMATIKA:\n\n', k='\nKUNCI:\n';
-    for(let i=1;i<=5;i++){ let a=Math.floor(Math.random()*50)+1, b=Math.floor(Math.random()*20)+1; s+=i+'. '+a+' + '+b+' = ...\n'; k+=i+'. '+(a+b)+'\n'; }
-    bubbleSaya('Tolong bikinkan soal'); bubbleAI(s+k);
+  // KEMAMPUAN
+  if(ql.includes('kemampuan') || ql.includes('bisa apa')){
+    bubbleAI('KEMAMPUAN SAYA (V8 Sekolah):\n\n1. RPP, Laporan Wali Kelas, Laporan Sertifikasi\n2. Info Ortu, Chat Siswa, Kalimat Sopan ke Ortu\n3. Soal 5 PG + 5 Esai dari teks / foto\n4. Translate Inggris - Indonesia\n5. Ubah Foto jadi JPG / PNG / Profil Bulat\n6. Tanya ke Meta kalau offline tidak bisa\n\nCoba ketik salah satu ya.'); return;
   }
-  if(jenis=='tulis'){ bubbleSaya('Bikinkan caption'); bubbleAI('CAPTION:\n🔥 Jualan Bakso - Enak, Murah, Bikin Nagih!\n\nYuk mampir, stok terbatas.\n\nSURAT IZIN:\nKepada Yth Bapak/Ibu Guru, saya izin anak saya tidak masuk hari ini karena sakit. Terima kasih.'); }
-  if(jenis=='video'){ bubbleSaya('Bikinkan judul video'); bubbleAI('JUDUL: Cara Bikin Bakso Enak | Dijamin Nagih!\n\nDESKRIPSI: Di video ini saya kasih tau cara bikin bakso enak.\n\nHASHTAG: #bakso #kulinerdepok #fyp'); }
+  // JIKA TIDAK ADA DI MODUL -> TAWARKAN META
+  bubbleAI('Maaf, pertanyaan "'+q+'" belum ada di modul Sekolah offline saya.\n\nSaya siapkan tombol ke Meta AI ya, Bapak tinggal pencet, langsung dijawab Meta yang lebih pinter.', null, q);
 }
 function toggleSuara(){
   if(sedang){ rec.stop(); return; }
