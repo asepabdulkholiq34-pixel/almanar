@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Ringan 6GB - Lengkap</title>
+<title>AI Ringan 6GB - Ada Suara</title>
 <style>
   body{font-family:Arial,sans-serif;background:#eef6ff;margin:0;padding:12px}
   .box{background:white;border-radius:15px;padding:15px;max-width:500px;margin:auto}
@@ -11,6 +11,7 @@
   .status{background:#e6f4ea;padding:10px;border-radius:10px;text-align:center;font-size:14px}
   button{width:100%;padding:14px;margin:6px 0;font-size:17px;border:none;border-radius:12px;background:#1a73e8;color:white}
   .hijau{background:#0d9d6e}
+  .kuning{background:#f9ab00;color:black}
   #hasil{background:#f1f3f4;padding:12px;border-radius:10px;min-height:140px;white-space:pre-wrap;font-size:15px}
   textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
   img{width:100%;border-radius:10px;margin-top:10px}
@@ -19,51 +20,77 @@
 <body>
 <div class="box">
   <h1>AI Ringan 6GB</h1>
-  <div class="status">✅ Mode Offline Aktif<br>RAM: 2,5 GB / 6 GB | Suhu: Adem | Hemat</div>
+  <div class="status">✅ Mode Offline Aktif<br>RAM: 2,5 GB / 6 GB | Suhu: Adem | Ada Suara</div>
 
-  <p><b>Tulis di sini:</b></p>
+  <p><b>Tulis atau ngomong di sini:</b></p>
   <textarea id="tanya" rows="3" placeholder="Contoh: Bikin caption jualan bakso..."></textarea>
+
+  <!-- TOMBOL SUARA BARU -->
+  <button class="kuning" onclick="mulaiNgomong()">🎤 Ngomong - Pencet Lalu Bicara</button>
+  <button class="kuning" onclick="bacakan()">🔊 Bacakan Hasil Pakai Suara</button>
 
   <button onclick="tanyaJawab()">💬 Tanya & Jawab</button>
   <button class="hijau" onclick="buatTulisan()">✍️ Tulis Surat / Caption</button>
-
-  <!-- TOMBOL FOTO BISA BUKA KAMERA -->
   <button onclick="document.getElementById('kamera').click()">📷 Foto / Buka Kamera</button>
   <input type="file" id="kamera" accept="image/*" capture="environment" style="display:none" onchange="bacaFoto(event)">
-
   <button class="hijau" onclick="buatSoal()">📚 Belajar - Bikin Soal Otomatis</button>
   <button onclick="buatJudulVideo()">🎬 Video - Bikin Judul & Deskripsi</button>
 
   <h3>Hasil:</h3>
-  <div id="hasil">Hasil akan muncul di sini. Semua jalan offline di HP Bapak.</div>
+  <div id="hasil">Hasil akan muncul di sini. Coba pencet tombol 🎤 lalu ngomong.</div>
   <div id="fotoHasil"></div>
 </div>
 
 <script>
-function tampil(teks){
-  document.getElementById('hasil').innerText = teks;
+function tampil(teks){ document.getElementById('hasil').innerText = teks; }
+
+// === FITUR SUARA: NGOMONG JADI TULISAN ===
+function mulaiNgomong(){
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
+    alert('HP Bapak belum dukung fitur suara di browser ini. Coba pakai Google Chrome ya.');
+    return;
+  }
+  let Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = new Rec();
+  rec.lang = 'id-ID';
+  rec.interimResults = false;
+  tampil('🎤 Lagi dengerin... Silahkan ngomong sekarang...');
+  rec.start();
+  rec.onresult = function(e){
+    let teks = e.results[0][0].transcript;
+    document.getElementById('tanya').value = teks;
+    tampil('🎤 Bapak ngomong:\n"' + teks + '"\n\nSudah jadi tulisan. Sekarang pencet tombol Belajar atau Tulis ya.');
+  };
+  rec.onerror = function(){ tampil('Maaf, suaranya kurang jelas. Coba pencet lagi dan ngomong lebih dekat.'); };
+}
+
+// === FITUR SUARA: BACA HASIL ===
+function bacakan(){
+  let teks = document.getElementById('hasil').innerText;
+  if(!teks){ return; }
+  let ucap = new SpeechSynthesisUtterance(teks);
+  ucap.lang = 'id-ID';
+  ucap.rate = 0.95;
+  speechSynthesis.speak(ucap);
 }
 
 function tanyaJawab(){
   let q = document.getElementById('tanya').value || 'Halo, apa kabar?';
-  tampil('Mode: Tanya & Jawab\n\nPertanyaan Bapak:\n' + q + '\n\nJawaban contoh (offline):\nIni versi offline. Untuk jawaban pinter seperti Meta AI, nanti aplikasi ini disambungkan ke internet. Tapi tampilannya sudah seperti aplikasi beneran.');
+  tampil('Mode: Tanya & Jawab\n\nPertanyaan Bapak:\n' + q + '\n\nJawaban contoh (offline):\nIni versi offline. Untuk jawaban pinter seperti Meta AI, nanti aplikasi ini disambungkan ke internet.');
 }
-
 function buatTulisan(){
   let q = document.getElementById('tanya').value || 'jualan bakso';
   tampil('Mode: Tulis\n\nHASIL CAPTION:\n\n🔥 ' + q + ' - Enak, Murah, Bikin Nagih!\n\nYuk mampir, stok terbatas hari ini.\nLokasi: Depok. Bisa DO juga.\n\n---\nSURAT IZIN CONTOH:\n\nKepada Yth Bapak/Ibu Guru,\nSaya izin anak saya tidak masuk hari ini karena sakit.\nTerima kasih atas pengertiannya.\n\nHormat saya,\nOrang Tua Murid');
 }
-
 function bacaFoto(event){
   let file = event.target.files[0];
   let reader = new FileReader();
   reader.onload = function(e){
     document.getElementById('fotoHasil').innerHTML = '<img src="'+e.target.result+'">';
-    tampil('Mode: Foto\n\nFoto berhasil diambil!\n\nIni foto yang Bapak ambil dari kamera.\nDi versi lengkap, AI akan membaca tulisan di foto ini.\n\nUntuk sekarang, Bapak bisa simpan foto ini, atau kirim ke WA.\n\nTips: Foto struk usahakan terang dan lurus ya.');
+    tampil('Mode: Foto\n\nFoto berhasil diambil!\n\nIni foto yang Bapak ambil dari kamera.\nDi versi lengkap, AI akan membaca tulisan di foto ini.');
   };
   reader.readAsDataURL(file);
 }
-
 function buatSoal(){
   let soal = 'Mode: Belajar - Soal Matematika Otomatis\n\n';
   let kunci = '\nKUNCI JAWABAN:\n';
@@ -76,7 +103,6 @@ function buatSoal(){
   soal += '\nSelamat mengerjakan!\nPencet lagi tombolnya untuk soal baru.';
   tampil(soal + kunci);
 }
-
 function buatJudulVideo(){
   let q = document.getElementById('tanya').value || 'cara bikin bakso enak';
   tampil('Mode: Video\n\nJUDUL VIDEO:\n' + q + ' | Dijamin Nagih!\n\nDESKRIPSI:\nDi video ini saya kasih tau ' + q + '.\nTonton sampai habis ya, jangan lupa like dan subscribe.\n\nHASHTAG:\n#bakso #kulinerdepok #fyp');
