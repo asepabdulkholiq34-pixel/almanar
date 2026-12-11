@@ -117,15 +117,15 @@ function normalisasi(s){ return s.toLowerCase().trim().replace(/[?!.]/g,''); }
 function cariJawaban(pertanyaan){
   // 1. MATEMATIKA DULU
   let mat = hitungMatematika(pertanyaan);
-  if(mat) return mat + '\n\n(Jawaban dari Modul Matematika)';
+  if(mat) return mat;
 
   // 2. PELAJARAN YANG SUDAH DIAJARI DI HP
   let kunci = normalisasi(pertanyaan);
-  if(belajar[kunci]) return belajar[kunci] + '\n\n(Jawaban dari yang Bapak ajari, tersimpan di HP)';
+  if(belajar[kunci]) return belajar[kunci];
 
   for(let k in belajar){
     if(k.length > 3 && (kunci.includes(k) || k.includes(kunci))){
-      return belajar[k] + '\n\n(Jawaban dari yang Bapak ajari, tersimpan di HP)';
+      return belajar[k];
     }
   }
 
@@ -199,7 +199,7 @@ function ajari(){
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 
 updateInfo();
-tambahPesan('Halo Bapak! Saya AI Sekolah V17, tanpa Token, tanpa GitHub, tanpa kesel!\n\nSekarang Bapak bisa:\n- Tanya Matematika, langsung saya hitung\n- Ajari saya, langsung tersimpan di HP\n\nCoba ketik:\n- 2 pangkat 5 berapa\n- 25% dari 200 berapa', 'ai');
+tambahPesan('Halo Bapak! Saya AI Sekolah V17\n\nSekarang Bapak bisa:\n- Tanya Matematika, langsung saya hitung\n- Ajari saya, langsung tersimpan di HP\n\nCoba ketik:\n- 2 pangkat 5 berapa\n- 25% dari 200 berapa', 'ai');
 </script>
 </body>
 </html>
