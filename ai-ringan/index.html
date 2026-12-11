@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Sekolah - V13 Folder ai-ringan</title>
+ <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#075e54">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   *{box-sizing:border-box}
   body{font-family:Arial,sans-serif;margin:0;background:#e5ddd5;height:100vh;display:flex;flex-direction:column}
@@ -258,6 +263,8 @@ function toggleSuara(){
   rec.start();
 }
 document.getElementById('tanya').addEventListener('keydown', function(e){ if(e.key==='Enter') kirimChat(); });
+ // DAFTAR PWA - BIAR BISA DI-INSTALL
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
