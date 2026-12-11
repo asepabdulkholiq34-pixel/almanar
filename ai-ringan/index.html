@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Sekolah - V11 Otomatis GitHub</title>
+<title>AI Sekolah - V13 Folder ai-ringan</title>
 <style>
   *{box-sizing:border-box}
   body{font-family:Arial,sans-serif;margin:0;background:#e5ddd5;height:100vh;display:flex;flex-direction:column}
@@ -32,9 +32,9 @@
 </style>
 </head>
 <body>
-<div class="header">AI Sekolah - V11<br><small id="statusGitHub">Belum Setting GitHub - Pencet ⚙️ di bawah</small><br><small><span id="jmlBelajar">Memuat...</span></small></div>
+<div class="header">AI Sekolah - V13<br><small id="statusGitHub">Belum Setting</small><br><small><span id="jmlBelajar">Memuat...</span></small></div>
 <div id="chat">
-  <div class="bubble ai">Halo Bapak! Ini V11 Otomatis.<br><br>1. Pencet tombol ⚙️ di bar bawah.<br>2. Masukkan Owner, Repo, dan Token GitHub Bapak.<br>3. Pencet Simpan.<br><br>Setelah itu, kalau Bapak pencet 🎓 Ajari, pelajaran langsung tersimpan ke file belajar.json di GitHub, tanpa copy-paste lagi. Ganti HP pun tidak hilang.<small>AI - Sekarang</small><div class="aksi"><button onclick="salinChat(this)">📋 Salin Chat Ini</button><button class="hijau" onclick="kirimWA(this)">↗️ Kirim ke WA</button></div></div>
+  <div class="bubble ai">Halo Bapak! Ini V13.<br><br>Sekarang saya sudah tahu file belajar.json ada di dalam folder ai-ringan, bukan di depan.<br><br>Settingnya balik lagi ke Repo: almanar ya.<small>AI - Sekarang</small><div class="aksi"><button onclick="salinChat(this)">📋 Salin Chat Ini</button><button class="hijau" onclick="kirimWA(this)">↗️ Kirim ke WA</button></div></div>
 </div>
 <div id="menu">
   <button onclick="bukaKamera()">📷 Foto / Buka Kamera</button>
@@ -50,17 +50,16 @@
   <button class="ungu" onclick="tanyaKeMeta('')">💙 Tanya Ke Meta AI</button>
   <button class="abu" onclick="tutupMenu()">❌ Tutup</button>
 </div>
-<!-- SETTING GITHUB -->
 <div id="setting">
   <div class="kotak-setting">
-    <h3>⚙️ Setting GitHub Otomatis</h3>
-    <p style="font-size:13px">Token tersimpan di HP Bapak saja. Jangan dibagikan ke orang lain.</p>
-    <input id="inOwner" placeholder="Owner, contoh: oliq34">
-    <input id="inRepo" placeholder="Repo, contoh: ai-sekolah">
-    <input id="inToken" placeholder="Token, contoh: ghp_xxxx..." type="password">
+    <h3>⚙️ Setting GitHub</h3>
+    <p style="font-size:13px">Repo: almanar | File ada di folder: ai-ringan/belajar.json</p>
+    <input id="inOwner" placeholder="Owner: asepabdulkholiq34-pixel">
+    <input id="inRepo" placeholder="Repo: almanar">
+    <input id="inBranch" placeholder="Branch: main">
+    <input id="inToken" placeholder="Token github_pat_..." type="password">
     <button onclick="simpanSetting()">💾 Simpan Setting</button>
     <button style="background:#666" onclick="tutupSetting()">❌ Tutup</button>
-    <p style="font-size:12px;color:#666">Cara buat token: github.com/settings/tokens > Generate new token > Fine-grained > Contents: Read and write > pilih repo ini.</p>
   </div>
 </div>
 <input type="file" id="kamera" accept="image/*" capture="environment" style="display:none" onchange="kirimFoto(event)">
@@ -76,32 +75,35 @@
 let fotoTerakhir="", rec=null, sedang=false, pertanyaanTerakhir="";
 let belajar = [];
 let cfg = JSON.parse(localStorage.getItem('cfgGitHub') || '{}');
+if(!cfg.branch) cfg.branch='main';
+// INI KUNCINYA V13: FILE ADA DI DALAM FOLDER ai-ringan
+const PATH_FILE = 'ai-ringan/belajar.json';
 function updateStatus(){
-  if(cfg.token) document.getElementById('statusGitHub').innerText = 'GitHub Tersambung ✅ Owner: '+cfg.owner+' Repo: '+cfg.repo;
-  else document.getElementById('statusGitHub').innerText = 'Belum Setting GitHub - Pencet ⚙️ di bawah';
+  if(cfg.token) document.getElementById('statusGitHub').innerText = 'GitHub Tersambung ✅ Repo: '+cfg.repo+' File: '+PATH_FILE;
+  else document.getElementById('statusGitHub').innerText = 'Belum Setting GitHub - Pencet ⚙️';
 }
 updateStatus();
 function bukaSetting(){
-  document.getElementById('inOwner').value = cfg.owner || '';
-  document.getElementById('inRepo').value = cfg.repo || '';
+  document.getElementById('inOwner').value = cfg.owner || 'asepabdulkholiq34-pixel';
+  document.getElementById('inRepo').value = cfg.repo || 'almanar';
+  document.getElementById('inBranch').value = cfg.branch || 'main';
   document.getElementById('inToken').value = cfg.token || '';
   document.getElementById('setting').style.display='flex';
 }
 function tutupSetting(){ document.getElementById('setting').style.display='none'; }
 function simpanSetting(){
-  cfg = {owner: document.getElementById('inOwner').value.trim(), repo: document.getElementById('inRepo').value.trim(), token: document.getElementById('inToken').value.trim()};
+  cfg = {owner: document.getElementById('inOwner').value.trim(), repo: document.getElementById('inRepo').value.trim(), branch: document.getElementById('inBranch').value.trim() || 'main', token: document.getElementById('inToken').value.trim()};
   localStorage.setItem('cfgGitHub', JSON.stringify(cfg));
   tutupSetting(); updateStatus(); loadDariGitHub();
-  bubbleAI('Setting tersimpan. Sekarang saya tersambung ke GitHub Bapak. Kalau Bapak ajari, langsung tersimpan otomatis ke belajar.json.');
+  bubbleAI('Setting tersimpan. Repo: '+cfg.repo+' File: '+PATH_FILE);
 }
-// === LOAD DARI GITHUB ===
 async function loadDariGitHub(){
   try{
     let res = await fetch('belajar.json?v=' + Date.now());
     if(!res.ok) throw new Error('belum ada');
     belajar = await res.json();
     document.getElementById('jmlBelajar').innerText = belajar.length + ' pelajaran dari GitHub ✅';
-  }catch(e){ document.getElementById('jmlBelajar').innerText = 'belajar.json belum ketemu - buat dulu di GitHub ya'; }
+  }catch(e){ document.getElementById('jmlBelajar').innerText = 'belajar.json belum ketemu - nanti dibuat otomatis'; }
 }
 loadDariGitHub();
 function scrollBawah(){ let c=document.getElementById('chat'); c.scrollTop=c.scrollHeight; }
@@ -132,38 +134,41 @@ function bubbleAI(t, img, bisaAjari){
   d.innerHTML=t.replace(/\n/g,'<br>')+'<small>AI - '+new Date().toLocaleTimeString()+'</small>';
   if(img) d.innerHTML+='<img src="'+img+'">';
   let aksiHtml = '<div class="aksi"><button onclick="salinChat(this)">📋 Salin Chat Ini</button><button class="hijau" onclick="kirimWA(this)">↗️ Kirim ke WA</button>';
-  if(bisaAjari) aksiHtml += '<button class="ungu" onclick="ajariSaya()">🎓 Ajari Jawaban Ini - Simpan ke GitHub</button>';
+  if(bisaAjari) aksiHtml += '<button class="ungu" onclick="ajariSaya()">🎓 Ajari - Simpan ke GitHub</button>';
   aksiHtml += '<button onclick="tanyaKeMetaBtn(this)">💙 Tanya Ke Meta</button></div>';
   d.innerHTML += aksiHtml;
   document.getElementById('chat').appendChild(d); scrollBawah();
 }
-// === AJARI OTOMATIS KE GITHUB VIA API ===
 async function ajariSaya(){
   let jawaban = prompt('Bapak mau saya jawab apa kalau ditanya:\n"'+pertanyaanTerakhir+'"\n\nKetik jawaban yang benar:');
   if(!jawaban) return;
-  if(!cfg.token){ bubbleAI('Bapak belum setting GitHub. Pencet tombol ⚙️ di bawah dulu, masukkan Owner, Repo, Token, baru ajari lagi ya.'); bukaSetting(); return; }
-  bubbleAI('⏳ Lagi menyimpan ke GitHub... "'+pertanyaanTerakhir+'"');
+  if(!cfg.token){ bubbleAI('Bapak belum setting GitHub. Pencet ⚙️ dulu ya.'); bukaSetting(); return; }
+  bubbleAI('⏳ Lagi menyimpan ke GitHub... ke file '+PATH_FILE);
   try{
-    // 1. Ambil file lama dulu, untuk dapat SHA-nya
-    let url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/belajar.json`;
-    let getRes = await fetch(url, {headers:{Authorization:'Bearer '+cfg.token, Accept:'application/vnd.github.v3+json'}});
-    if(!getRes.ok) throw new Error('File belajar.json tidak ketemu. Buat dulu di GitHub ya.');
-    let fileData = await getRes.json();
-    let lama = JSON.parse(atob(fileData.content.replace(/\n/g,'')));
+    let url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${PATH_FILE}`;
+    let headers = {Authorization:'Bearer '+cfg.token, Accept:'application/vnd.github.v3+json'};
+    let getRes = await fetch(url, {headers});
+    let lama = [];
+    let sha = null;
+    if(getRes.ok){
+      let fileData = await getRes.json();
+      sha = fileData.sha;
+      try{ lama = JSON.parse(atob(fileData.content.replace(/\n/g,''))); }catch(e){ lama = []; }
+    } else if(getRes.status === 404){
+      bubbleAI('File belum ada di '+PATH_FILE+', saya buatkan baru ya...');
+      lama = belajar;
+    } else { throw new Error('GitHub jawab kode '+getRes.status+'. Cek token sudah untuk repo '+cfg.repo+' belum?'); }
     lama.push({tanya: pertanyaanTerakhir.toLowerCase(), jawab: jawaban});
-    // 2. Simpan lagi ke GitHub
     let baru = JSON.stringify(lama, null, 2);
-    let putRes = await fetch(url, {
-      method:'PUT',
-      headers:{Authorization:'Bearer '+cfg.token, Accept:'application/vnd.github.v3+json', 'Content-Type':'application/json'},
-      body: JSON.stringify({message:'Tambah pelajaran: '+pertanyaanTerakhir, content: btoa(unescape(encodeURIComponent(baru))), sha: fileData.sha, branch:'main'})
-    });
-    if(!putRes.ok) throw new Error('Gagal simpan. Cek token / repo. Error: '+putRes.status);
+    let body = {message:'Tambah pelajaran: '+pertanyaanTerakhir, content: btoa(unescape(encodeURIComponent(baru))), branch: cfg.branch};
+    if(sha) body.sha = sha;
+    let putRes = await fetch(url, {method:'PUT', headers:{...headers, 'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    if(!putRes.ok){ let err = await putRes.json().catch(()=>({})); throw new Error('Gagal simpan kode '+putRes.status+' - '+(err.message || 'cek token / branch')); }
     belajar = lama;
     document.getElementById('jmlBelajar').innerText = belajar.length + ' pelajaran dari GitHub ✅';
-    bubbleAI('✅ BERHASIL! Sudah tersimpan otomatis ke GitHub.\n\nPertanyaan: "'+pertanyaanTerakhir+'"\nJawaban: "'+jawaban+'"\n\nSekarang kalau Bapak ganti HP, tinggal masukkan token lagi sekali, pelajaran ini langsung ikut. Tidak hilang lagi.');
+    bubbleAI('✅ BERHASIL! Sudah tersimpan otomatis ke GitHub.\n\nFile: '+PATH_FILE+'\nPertanyaan: "'+pertanyaanTerakhir+'"\nJawaban: "'+jawaban+'"');
   }catch(e){
-    bubbleAI('❌ Gagal simpan otomatis: '+e.message+'\n\nCoba cek: 1. Token benar? 2. Repo benar? 3. File belajar.json sudah ada?\n\nUntuk sementara saya simpan di HP ini dulu, Bapak bisa coba lagi nanti.');
+    bubbleAI('❌ Gagal simpan: '+e.message);
     belajar.push({tanya: pertanyaanTerakhir.toLowerCase(), jawab: jawaban});
   }
 }
@@ -172,7 +177,7 @@ function cariDiBelajar(q){
   for(let b of belajar){
     let kataKunci = b.tanya.split(' ').filter(w=>w.length>3);
     let cocok=0; for(let k of kataKunci){ if(q.includes(k)) cocok++; }
-    if(cocok>=1 && (q.includes('siapa') || q.includes('apa') || cocok>=2 || b.tanya===q)) return b.jawab + '\n\n(Jawaban dari belajar.json di GitHub, yang Bapak ajarkan)';
+    if(cocok>=1 && (q.includes('siapa') || q.includes('apa') || cocok>=2 || b.tanya===q)) return b.jawab + '\n\n(Jawaban dari belajar.json di GitHub)';
     if(b.tanya===q) return b.jawab;
   }
   return null;
@@ -199,14 +204,14 @@ function ubahFoto(mode){
 function aksi(jenis){
   tutupMenu();
   if(jenis=='rpp'){ bubbleSaya('Buatkan RPP'); bubbleAI('RPP - CONTOH\n\nMapel: Bahasa Indonesia, Kelas: 5 SD, Materi: Kalimat Ajakan\n\n1. TUJUAN: Siswa dapat membuat kalimat ajakan.\n2. AWAL: Salam, doa, absen.\n3. INTI: Contoh, diskusi, presentasi.\n4. PENUTUP: Rangkuman, tugas, doa.'); }
-  if(jenis=='wali'){ bubbleSaya('Buatkan laporan wali kelas'); bubbleAI('LAPORAN WALI KELAS\n\nNama Wali Kelas: ...\nKelas: ... Semester: ...\n\n1. Jumlah Siswa: ...\n2. Kehadiran: Hadir ...%\n3. Masalah: Ada 2 siswa sering terlambat.\n4. Tindak Lanjut: Sudah komunikasi dengan orang tua.'); }
-  if(jenis=='sertifikasi'){ bubbleSaya('Buatkan laporan sertifikasi'); bubbleAI('LAPORAN GURU SERTIFIKASI\n\nNama: ... NIP: ... Sekolah: ...\n\n1. Beban Mengajar: ... Jam / Minggu\n2. Kegiatan: Mengajar, RPP, menilai.\n3. Refleksi: Sudah melaksanakan tugas sesuai standar.'); }
-  if(jenis=='info_ortu'){ bubbleSaya('Buatkan info untuk orang tua'); bubbleAI('INFO UNTUK ORANG TUA - TINGGAL COPY\n\nAssalamualaikum Bapak/Ibu Orang Tua Wali Kelas ...\n\nMenginformasikan bahwa besok hari ... akan ada rapat orang tua pukul ... di ruang ...\n\nMohon kehadirannya. Terima kasih.\n\nWassalamualaikum, Wali Kelas ...'); }
-  if(jenis=='chat_siswa'){ bubbleSaya('Buatkan chat untuk siswa'); bubbleAI('CHAT UNTUK SISWA\n\nHalo anak-anak kelas ... 👋\n\nBesok jangan lupa bawa buku ... dan tugas ... ya.\n\nSemangat! 💪'); }
-  if(jenis=='chat_ortu'){ bubbleSaya('Buatkan kalimat sopan ke orang tua'); bubbleAI('KALIMAT SOPAN KE ORANG TUA\n\n"Assalamualaikum Bapak/Ibu, maaf mengganggu waktunya. Saya wali kelas ... ingin menyampaikan sedikit tentang perkembangan Ananda ... Apakah Bapak/Ibu ada waktu sebentar?"'); }
+  if(jenis=='wali'){ bubbleSaya('Buatkan laporan wali kelas'); bubbleAI('LAPORAN WALI KELAS\n\nNama Wali Kelas: ...\nKelas: ... Semester: ...\n\n1. Jumlah Siswa: ...\n2. Kehadiran: Hadir ...%'); }
+  if(jenis=='sertifikasi'){ bubbleSaya('Buatkan laporan sertifikasi'); bubbleAI('LAPORAN GURU SERTIFIKASI\n\nNama: ... NIP: ... Sekolah: ...\n\n1. Beban Mengajar: ... Jam / Minggu'); }
+  if(jenis=='info_ortu'){ bubbleSaya('Buatkan info untuk orang tua'); bubbleAI('INFO UNTUK ORANG TUA - TINGGAL COPY\n\nAssalamualaikum Bapak/Ibu Orang Tua Wali Kelas ...\n\nMenginformasikan bahwa besok hari ... akan ada rapat orang tua pukul ...\n\nMohon kehadirannya. Terima kasih.'); }
+  if(jenis=='chat_siswa'){ bubbleSaya('Buatkan chat untuk siswa'); bubbleAI('CHAT UNTUK SISWA\n\nHalo anak-anak kelas ... 👋\n\nBesok jangan lupa bawa buku ... ya.\n\nSemangat! 💪'); }
+  if(jenis=='chat_ortu'){ bubbleSaya('Buatkan kalimat sopan ke orang tua'); bubbleAI('KALIMAT SOPAN KE ORANG TUA\n\n"Assalamualaikum Bapak/Ibu, maaf mengganggu waktunya. Saya wali kelas ..."'); }
   if(jenis=='soal'){ bubbleSaya('Buatkan soal dari teks'); bubbleAI('Ketik: "buatkan 5 soal PG + 5 esai dari teks ini: Air adalah sumber kehidupan."'); }
   if(jenis=='translate'){ bubbleSaya('Terjemahkan'); bubbleAI('Ketik: "terjemahkan: Good morning, how are you?"'); }
-  if(jenis=='foto_jpg'){ bubbleAI('Ketik: "ubah foto jadi jpg" / "ubah foto jadi png" / "buatkan foto profil". Pastikan sudah kirim foto dulu.'); }
+  if(jenis=='foto_jpg'){ bubbleAI('Ketik: "ubah foto jadi jpg" / "ubah foto jadi png" / "buatkan foto profil".'); }
 }
 async function kirimChat(){
   let q=document.getElementById('tanya').value.trim(); if(!q) return;
@@ -226,7 +231,7 @@ async function kirimChat(){
   if(ql.includes('sopan')){ aksi('chat_ortu'); return; }
   let hasilBelajar = cariDiBelajar(q);
   if(hasilBelajar){ bubbleAI(hasilBelajar); return; }
-  if(ql.includes('kemampuan') || ql.includes('bisa apa')){ bubbleAI('KEMAMPUAN SAYA:\n\n1. RPP, Laporan Wali Kelas, Sertifikasi\n2. Info Ortu, Chat Siswa, Kalimat Sopan\n3. Soal 5 PG + 5 Esai\n4. Translate, Ubah Foto\n5. Bisa Diajari - pelajaran tersimpan otomatis ke GitHub.'); return; }
+  if(ql.includes('kemampuan') || ql.includes('bisa apa')){ bubbleAI('KEMAMPUAN SAYA:\n\n1. RPP, Laporan Wali Kelas, Sertifikasi\n2. Info Ortu, Chat Siswa, Kalimat Sopan\n3. Soal 5 PG + 5 Esai\n4. Translate, Ubah Foto\n5. Bisa Diajari - tersimpan otomatis ke GitHub.'); return; }
   if(ql.includes('soal') && (ql.includes('pg') || ql.includes('esai') || ql.includes('teks'))){
     let materi = q.split(':').pop() || 'materi pelajaran';
     let soal='SOAL DARI TEKS: '+materi+'\n\nPILIHAN GANDA (A-E):\n';
@@ -237,9 +242,9 @@ async function kirimChat(){
   }
   if(ql.includes('terjemahkan') || ql.includes('translate')){
     let teks = q.replace(/terjemahkan|translate|:/gi,'').trim();
-    bubbleAI('TERJEMAHAN:\n\nInggris: '+teks+'\nIndonesia: (Terjemahan dasar offline)\n\nUntuk lengkap, pencet 💙 Tanya Ke Meta.', null, true); return;
+    bubbleAI('TERJEMAHAN:\n\nInggris: '+teks+'\nIndonesia: (Terjemahan dasar offline)', null, true); return;
   }
-  bubbleAI('Maaf, pertanyaan "'+q+'" belum ada di belajar.json di GitHub.\n\nBapak bisa pencet 🎓 Ajari Jawaban Ini - langsung tersimpan otomatis ke GitHub, atau pencet 💙 Tanya Ke Meta.', null, true);
+  bubbleAI('Maaf, pertanyaan "'+q+'" belum ada di belajar.json.\n\nBapak bisa pencet 🎓 Ajari - langsung tersimpan otomatis ke GitHub.', null, true);
 }
 function toggleSuara(){
   if(sedang){ rec.stop(); return; }
