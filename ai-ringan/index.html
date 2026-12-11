@@ -13,8 +13,7 @@
 body{background:#ece5dd}
 .header{background:#075e54;color:white;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
 .header img{width:40px;height:40px;border-radius:50%;background:white;padding:2px}
-.header b{font-size:16px}.header small{font-size:11px;opacity:.8}
-#status{font-size:11px;color:#d9fdd3}
+.header b{font-size:16px}.header small{font-size:11px;opacity:.9}
 .menu{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#fff;position:sticky;top:64px;z-index:9}
 .menu button{white-space:nowrap;border:1px solid #075e54;background:white;color:#075e54;padding:7px 12px;border-radius:20px;cursor:pointer;font-weight:bold}
 .menu button.active{background:#075e54;color:white}
@@ -27,29 +26,21 @@ body{background:#ece5dd}
 .inputArea{position:fixed;bottom:0;left:0;right:0;background:#f0f2f5;padding:8px;display:flex;gap:6px;align-items:center}
 .inputArea input{flex:1;padding:12px;border:none;border-radius:25px;outline:none;font-size:15px}
 .inputArea button{background:#075e54;color:white;border:none;width:45px;height:45px;border-radius:50%;font-size:20px;cursor:pointer}
-#teachBox{display:none;background:#fff3cd;padding:10px;border:1px solid #ffc107;margin:8px;border-radius:8px}
+#teachBox{display:none;background:#fff3cd;padding:12px;border:1px solid #ffc107;margin:8px;border-radius:8px}
 #teachBox input,#teachBox textarea{width:100%;padding:9px;margin:5px 0;border:1px solid #ccc;border-radius:8px}
 #teachBox button{padding:9px 14px;border:none;border-radius:8px;cursor:pointer;font-weight:bold}
-#githubBox{background:#e8f5e9;padding:10px;margin:8px;border-radius:8px;font-size:13px}
-#githubBox input{width:100%;padding:8px;margin:4px 0;border:1px solid #ccc;border-radius:6px}
+.infoBar{background:#e8f5e9;padding:8px;text-align:center;font-size:13px;font-weight:bold;color:#075e54}
 </style>
 </head>
 <body>
 
 <div class="header">
 <img src="https://cdn-icons-png.flaticon.com/512/4712/4712107.png">
-<div style="flex:1"><b>AI Sekolah</b><br><small id="status">Memuat...</small></div>
+<div style="flex:1"><b>AI Sekolah V17</b><br><small id="status">Siap, tanpa Token ✅</small></div>
 <button onclick="bukaAjari()" style="background:#25d366;border:none;color:white;padding:8px 10px;border-radius:8px;font-weight:bold">🎓 Ajari</button>
 </div>
 
-<div id="githubBox">
-<b>🔗 Sambung GitHub (Sekali Saja)</b><br>
-<input id="token" type="password" placeholder="Tempel Token GitHub di sini">
-<input id="repo" placeholder="Repo: contoh almanar" value="almanar">
-<input id="filePath" placeholder="File: ai-ringan/belajar.json" value="ai-ringan/belajar.json">
-<button onclick="simpanGithub()" style="background:#075e54;color:white;padding:8px 12px;border:none;border-radius:6px;width:100%;margin-top:4px">Sambungkan & Simpan</button>
-<div id="githubInfo" style="margin-top:6px"></div>
-</div>
+<div class="infoBar" id="infoBar">📚 0 pelajaran tersimpan di HP ini</div>
 
 <div class="menu">
 <button onclick="setModul('chat',this)" class="active">💬 Chat</button>
@@ -64,12 +55,12 @@ body{background:#ece5dd}
 
 <div id="teachBox">
 <b>🎓 Ajari AI Sekolah</b><br>
-<small>Pertanyaan yang tidak bisa dijawab, ajari di sini. Otomatis tersimpan ke GitHub.</small>
+<small>Ajari di sini, langsung tersimpan di HP Bapak. Tanpa Token, tanpa GitHub, langsung jadi.</small>
 <input id="tanyaBaru" placeholder="Pertanyaan...">
 <textarea id="jawabBaru" rows="3" placeholder="Jawaban yang benar..."></textarea>
-<button onclick="ajari()" style="background:#075e54;color:white">✅ Simpan ke GitHub</button>
+<button onclick="ajari()" style="background:#075e54;color:white">✅ Simpan di HP</button>
 <button onclick="document.getElementById('teachBox').style.display='none'" style="background:#ccc">Batal</button>
-<div id="teachInfo"></div>
+<div id="teachInfo" style="margin-top:6px;font-weight:bold;color:#075e54"></div>
 </div>
 
 <div class="inputArea">
@@ -78,77 +69,38 @@ body{background:#ece5dd}
 </div>
 
 <script>
-let belajar = {};
 let modul = 'chat';
-let github = JSON.parse(localStorage.getItem('github')||'{}');
-let GITHUB_API = 'https://api.github.com';
+// SIMPAN DI HP, BUKAN DI GITHUB - TANPA TOKEN
+let belajar = JSON.parse(localStorage.getItem('belajar_ai_sekolah') || '{}');
 
-if(github.token){
-  document.getElementById('token').value = github.token;
-  document.getElementById('repo').value = github.repo || 'almanar';
-  document.getElementById('filePath').value = github.filePath || 'ai-ringan/belajar.json';
+function updateInfo(){
+  let jml = Object.keys(belajar).length;
+  document.getElementById('infoBar').innerText = `📚 ${jml} pelajaran tersimpan di HP ini`;
+  document.getElementById('status').innerText = `Siap, ${jml} pelajaran di HP ✅`;
+}
+function simpanKeHP(){
+  localStorage.setItem('belajar_ai_sekolah', JSON.stringify(belajar));
+  updateInfo();
 }
 
-async function loadBelajar(){
-  if(!github.token){ document.getElementById('status').innerText='Belum tersambung GitHub - Sambungkan di atas'; return; }
-  try{
-    let res = await fetch(`${GITHUB_API}/repos/${github.repo}/contents/${github.filePath}`, {headers:{'Authorization':'token '+github.token}});
-    if(res.ok){
-      let data = await res.json();
-      belajar = JSON.parse(atob(data.content));
-      document.getElementById('status').innerText = `GitHub Tersambung ✅ ${Object.keys(belajar).length} pelajaran`;
-      document.getElementById('githubInfo').innerHTML = `✅ Tersambung: ${github.repo} - ${Object.keys(belajar).length} pelajaran dari GitHub`;
-    } else {
-      document.getElementById('status').innerText = 'GitHub Tersambung, file belum ada - mulai ajari';
-    }
-  }catch(e){ document.getElementById('status').innerText='Gagal memuat GitHub'; }
-}
-
-async function simpanGithub(){
-  let token = document.getElementById('token').value.trim();
-  let repo = document.getElementById('repo').value.trim();
-  let filePath = document.getElementById('filePath').value.trim();
-  if(!token||!repo||!filePath) return alert('Lengkapi Token, Repo, dan File dulu');
-  github = {token, repo, filePath};
-  localStorage.setItem('github', JSON.stringify(github));
-  // Coba simpan file kosong kalau belum ada, atau simpan yang ada
-  await simpanKeGithub();
-  alert('Berhasil tersambung ke GitHub!');
-  loadBelajar();
-}
-
-async function simpanKeGithub(){
-  if(!github.token) return false;
-  let content = btoa(unescape(encodeURIComponent(JSON.stringify(belajar, null, 2))));
-  let sha = '';
-  try{
-    let cek = await fetch(`${GITHUB_API}/repos/${github.repo}/contents/${github.filePath}`, {headers:{'Authorization':'token '+github.token}});
-    if(cek.ok){ let d = await cek.json(); sha = d.sha; }
-  }catch(e){}
-  let body = {message:'Update belajar.json dari AI Sekolah', content};
-  if(sha) body.sha = sha;
-  let res = await fetch(`${GITHUB_API}/repos/${github.repo}/contents/${github.filePath}`, {method:'PUT', headers:{'Authorization':'token '+github.token,'Content-Type':'application/json'}, body:JSON.stringify(body)});
-  return res.ok;
-}
-
-// ===== MODUL MATEMATIKA V16 - BISA NGITUNG SENDIRI =====
+// ===== MODUL MATEMATIKA - NGITUNG SENDIRI, TANPA DIAJARI =====
 function hitungMatematika(teks){
-  let t = teks.toLowerCase().replace(/berapa|berapakah|hasilnya|tolong|hitung|hitunglah|berapa\?|\?/g,'').trim();
+  let t = teks.toLowerCase().replace(/berapa|berapakah|hasilnya|tolong|hitung|hitunglah|\?/g,'').trim();
   t = t.replace(/pangkat/g,'^').replace(/kali|dikali|×/g,'*').replace(/bagi|dibagi|:/g,'/').replace(/tambah|ditambah/g,'+').replace(/kurang|dikurangi/g,'-').replace(/persen/g,'%').replace(/,/g,'.');
 
-  // 1. Persen: 25% dari 200
+  // Persen: 25% dari 200
   let mp = t.match(/([\d\.]+)\s*%\s*dari\s*([\d\.]+)/);
   if(mp){
     let hasil = parseFloat(mp[1])/100*parseFloat(mp[2]);
     return `Hasilnya ${hasil}.\n\nRumusnya: ${mp[1]}% x ${mp[2]} = ${mp[1]}/100 x ${mp[2]} = ${hasil}`;
   }
-  // 2. Pangkat: 2^5 atau 2 pangkat 5
+  // Pangkat: 2^5
   let mk = t.match(/([\d\.]+)\s*\^\s*([\d\.]+)/);
   if(mk){
     let hasil = Math.pow(parseFloat(mk[1]), parseFloat(mk[2]));
     return `Hasilnya ${hasil}.\n\nRumusnya: ${mk[1]} pangkat ${mk[2]} = ${hasil}`;
   }
-  // 3. Hitungan biasa: 1*2, 10+5, 100-20, 20/4, (10+5)*2
+  // Hitungan biasa
   if(/^[0-9\.\+\-\*\/\(\)\s]+$/.test(t) && /[\+\-\*\/]/.test(t)){
     try{
       let hasil = Function('"use strict"; return ('+t+')')();
@@ -163,29 +115,28 @@ function hitungMatematika(teks){
 function normalisasi(s){ return s.toLowerCase().trim().replace(/[?!.]/g,''); }
 
 function cariJawaban(pertanyaan){
-  // 1. CEK MATEMATIKA DULU - BIAR LANGSUNG NGITUNG
+  // 1. MATEMATIKA DULU
   let mat = hitungMatematika(pertanyaan);
   if(mat) return mat + '\n\n(Jawaban dari Modul Matematika)';
 
-  // 2. CEK PELAJARAN YANG DIAJARI DI GITHUB
+  // 2. PELAJARAN YANG SUDAH DIAJARI DI HP
   let kunci = normalisasi(pertanyaan);
-  if(belajar[kunci]) return belajar[kunci] + '\n\n(Jawaban dari belajar.json di GitHub)';
+  if(belajar[kunci]) return belajar[kunci] + '\n\n(Jawaban dari yang Bapak ajari, tersimpan di HP)';
 
-  // Cari yang mirip
   for(let k in belajar){
-    if(kunci.includes(k) || k.includes(kunci)){
-      if(k.length > 3) return belajar[k] + '\n\n(Jawaban dari belajar.json di GitHub)';
+    if(k.length > 3 && (kunci.includes(k) || k.includes(kunci))){
+      return belajar[k] + '\n\n(Jawaban dari yang Bapak ajari, tersimpan di HP)';
     }
   }
 
   // 3. JAWABAN PER MODUL
-  if(modul==='matematika') return 'Itu soal matematika apa, Bapak? Contoh: ketik "2 pangkat 5 berapa" atau "25% dari 200 berapa" atau "rumus luas persegi panjang". Kalau rumus belum ada, Bapak bisa ajari saya pakai tombol 🎓 Ajari.';
-  if(modul==='rpp') return 'Bapak, untuk membuat RPP, ketik seperti ini:\n\n"Buatkan RPP Matematika Kelas 5 tentang Pecahan, 2 JP"\n\nSaya buatkan strukturnya, Bapak tinggal salin ke Word.';
+  if(modul==='matematika') return 'Itu soal matematika apa, Bapak? Coba ketik:\n"2 pangkat 5 berapa"\natau "25% dari 200 berapa"\natau "rumus luas persegi panjang".\nKalau rumus belum ada, ajari saya pakai tombol 🎓 Ajari.';
+  if(modul==='rpp') return 'Untuk RPP, ketik seperti ini:\n\n"Buatkan RPP Matematika Kelas 5 tentang Pecahan, 2 JP"\n\nSaya buatkan strukturnya, Bapak tinggal salin.';
   if(modul==='laporan') return 'Untuk Laporan Wali Kelas, ketik:\n\n"Buatkan laporan wali kelas untuk siswa atas nama ..."\n\nNanti saya buatkan kalimatnya.';
   if(modul==='sertifikasi') return 'Untuk Sertifikasi, ketik:\n\n"Apa saja syarat sertifikasi guru terbaru?"\n\nAtau ajari saya info terbaru pakai tombol 🎓 Ajari.';
   if(modul==='ortu') return 'Untuk Info Ortu, ketik:\n\n"Buatkan info untuk grup WA ortu tentang besok libur"\n\nNanti saya buatkan kalimat sopan untuk WA.';
 
-  return 'Maaf Bapak, saya belum bisa jawab itu. Bapak bisa ajari saya dengan pencet tombol 🎓 Ajari di atas, nanti saya ingat dan tersimpan ke GitHub.';
+  return 'Maaf Bapak, saya belum bisa jawab itu. Bapak bisa ajari saya dengan pencet tombol 🎓 Ajari di atas, nanti saya langsung ingat, tersimpan di HP Bapak.';
 }
 
 function setModul(m, el){
@@ -233,29 +184,22 @@ function bukaAjari(){
   window.scrollTo(0,0);
 }
 
-async function ajari(){
+function ajari(){
   let tanya = document.getElementById('tanyaBaru').value.trim();
   let jawab = document.getElementById('jawabBaru').value.trim();
   if(!tanya||!jawab) return alert('Isi pertanyaan dan jawaban dulu');
-  if(!github.token) return alert('Sambungkan GitHub dulu di atas, supaya tersimpan permanen');
   belajar[normalisasi(tanya)] = jawab;
-  let ok = await simpanKeGithub();
-  if(ok){
-    document.getElementById('teachInfo').innerHTML = `✅ BERHASIL! Sudah tersimpan otomatis ke GitHub. Total ${Object.keys(belajar).length} pelajaran.`;
-    document.getElementById('teachBox').style.display='none';
-    document.getElementById('jawabBaru').value='';
-    tambahPesan(`Terima kasih Bapak, saya sudah belajar: "${tanya}" = "${jawab}"`, 'ai');
-    loadBelajar();
-  } else {
-    alert('Gagal simpan ke GitHub. Cek Token dan Repo.');
-  }
+  simpanKeHP();
+  document.getElementById('teachInfo').innerHTML = `✅ BERHASIL! Sudah tersimpan di HP. Total ${Object.keys(belajar).length} pelajaran. Tanpa Token!`;
+  setTimeout(()=>{ document.getElementById('teachBox').style.display='none'; document.getElementById('jawabBaru').value=''; }, 1000);
+  tambahPesan(`Terima kasih Bapak, saya sudah belajar: "${tanya}" = "${jawab}"`, 'ai');
 }
 
-// PWA
+// PWA - Biar tetap bisa di-install
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 
-loadBelajar();
-tambahPesan('Halo Bapak! Saya AI Sekolah V16. Sekarang saya sudah bisa Matematika!\n\nCoba ketik:\n- 1 x 2 berapa\n- 2 pangkat 5 berapa\n- 25% dari 200 berapa', 'ai');
+updateInfo();
+tambahPesan('Halo Bapak! Saya AI Sekolah V17, tanpa Token, tanpa GitHub, tanpa kesel!\n\nSekarang Bapak bisa:\n- Tanya Matematika, langsung saya hitung\n- Ajari saya, langsung tersimpan di HP\n\nCoba ketik:\n- 2 pangkat 5 berapa\n- 25% dari 200 berapa', 'ai');
 </script>
 </body>
 </html>
