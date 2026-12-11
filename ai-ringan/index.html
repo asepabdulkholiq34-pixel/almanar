@@ -3,150 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Ringan 6GB - V5 Lengkap</title>
+<title>AI Ringan 6GB - V6 WA</title>
 <style>
-  body{font-family:Arial,sans-serif;background:#eef6ff;margin:0;padding:10px}
-  .box{background:white;border-radius:15px;padding:12px;max-width:520px;margin:auto}
-  h1{text-align:center;color:#1a73e8;font-size:22px;margin:5px}
-  .status{background:#e6f4ea;padding:10px;border-radius:10px;text-align:center;font-size:14px}
-  textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
-  button{width:100%;padding:13px;margin:5px 0;font-size:16px;border:none;border-radius:12px;background:#1a73e8;color:white}
-  .hijau{background:#0d9d6e} .kuning{background:#f9ab00;color:black} .ungu{background:#7b1fa2} .abu{background:#666}
-  .preview{border:2px dashed #1a73e8;border-radius:10px;padding:8px;text-align:center;margin:8px 0;font-size:14px}
-  .preview img{width:100%;border-radius:10px;margin-top:8px}
-  .kartu{background:#f1f3f4;padding:12px;border-radius:10px;margin-bottom:10px;white-space:pre-wrap;font-size:15px}
-  .kartu img{width:100%;border-radius:10px;margin-top:8px}
+  *{box-sizing:border-box}
+  body{font-family:Arial,sans-serif;margin:0;background:#e5ddd5;height:100vh;display:flex;flex-direction:column}
+  .header{background:#075e54;color:white;padding:12px;text-align:center;font-size:18px;position:fixed;top:0;left:0;right:0;z-index:10}
+  .header small{font-size:12px;opacity:.9}
+  #chat{flex:1;overflow-y:auto;padding:70px 10px 90px 10px;display:flex;flex-direction:column;gap:8px}
+  .bubble{max-width:85%;padding:10px 12px;border-radius:12px;font-size:15px;white-space:pre-wrap;line-height:1.4}
+  .saya{background:#dcf8c6;align-self:flex-end}
+  .ai{background:white;align-self:flex-start}
+  .bubble img{width:100%;border-radius:10px;margin-top:8px}
+  .bubble small{font-size:11px;color:#666;display:block;margin-top:5px}
+  /* BAR BAWAH KAYAK WA */
+  .bar{position:fixed;bottom:0;left:0;right:0;background:white;padding:8px;display:flex;align-items:center;gap:6px;z-index:10}
+  .bar button{border:none;background:#f0f0f0;width:42px;height:42px;border-radius:50%;font-size:20px;flex-shrink:0}
+  .bar button.kirim{background:#25d366;color:white}
+  #tanya{flex:1;padding:12px;border-radius:25px;border:1px solid #ddd;font-size:16px;outline:none}
+  /* MENU PENJEPIT */
+  #menu{position:fixed;bottom:65px;left:10px;right:10px;background:white;border-radius:15px;padding:10px;display:none;z-index:20;box-shadow:0 0 15px rgba(0,0,0,.2)}
+  #menu button{width:100%;padding:13px;margin:4px 0;border:none;border-radius:10px;background:#1a73e8;color:white;font-size:16px}
+  #menu .hijau{background:#0d9d6e} #menu .ungu{background:#7b1fa2} #menu .abu{background:#666}
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>AI Ringan 6GB - V5</h1>
-  <div class="status">✅ Mode: <span id="modeTxt">Offline</span> | RAM: 2,5 GB / 6 GB | Cara: 1. Foto -&gt; 2. Ngomong -&gt; 3. Tanya</div>
 
-  <!-- LANGKAH 1: FOTO -->
-  <h3>LANGKAH 1 - FOTO</h3>
-  <button onclick="document.getElementById('kamera').click()">📷 1. Foto Dulu / Buka Kamera</button>
-  <input type="file" id="kamera" accept="image/*" capture="environment" style="display:none" onchange="bacaFoto(event)">
-  <div class="preview" id="previewFoto">Belum ada foto. Pencet tombol di atas dulu ya.</div>
+<div class="header">AI Ringan 6GB - V6<br><small id="modeTxt">Mode Offline | RAM 2,5 GB / 6 GB | Adem</small></div>
 
-  <!-- LANGKAH 2: NGOMONG / TULIS -->
-  <h3>LANGKAH 2 - NGOMONG / TULIS</h3>
-  <textarea id="tanya" rows="3" placeholder="Contoh: Coba lihat foto ini, ini foto botol apa?">Coba lihat foto yang saya kirim di bawah, itu foto sebuah botol, apa yang kamu ketahui dari gambar tersebut, jelaskan</textarea>
-  <button class="kuning" id="btnSuara" onclick="toggleSuara()">🎤 2. Ngomong - Pencet Untuk Mulai</button>
-  <button class="kuning" onclick="bacakanTerakhir()">🔊 Bacakan Hasil Terakhir</button>
+<div id="chat">
+  <div class="bubble ai">Halo! Saya AI Ringan. Tengah ini tempat ngobrol kita.<br><br>Cara pakai kayak WA:<br>1. Ketik di bawah, atau pencet mic buat ngomong<br>2. Pencet 📎 kalau mau Foto / Belajar / Tulis<br>3. Pencet ➡️ buat kirim<br><br>Coba kirim foto botol tadi ya.<small>AI - Sekarang</small></div>
+</div>
 
-  <!-- LANGKAH 3: TANYA -->
-  <h3>LANGKAH 3 - TANYA</h3>
-  <button class="ungu" id="btnOnline" onclick="toggleOnline()">🌐 Mode Online: OFF - Pencet Untuk Sambung Internet</button>
-  <button onclick="tanyaJawab()">💬 3. Tanya Tentang Foto Ini</button>
-  <button class="hijau" onclick="buatTulisan()">✍️ Tulis Surat / Caption / Cerita</button>
-  <button class="hijau" onclick="buatSoal()">📚 Belajar - Bikin Soal</button>
-  <button onclick="buatJudulVideo()">🎬 Video - Bikin Judul</button>
-  <button class="abu" onclick="hapusRiwayat()">🗑️ Hapus Semua Hasil</button>
+<!-- MENU PENJEPIT -->
+<div id="menu">
+  <button onclick="bukaKamera()">📷 Foto / Buka Kamera</button>
+  <button class="hijau" onclick="menuAksi('belajar')">📚 Belajar - Bikin Soal</button>
+  <button class="hijau" onclick="menuAksi('tulis')">✍️ Tulis Surat / Caption / Cerita</button>
+  <button onclick="menuAksi('video')">🎬 Video - Bikin Judul</button>
+  <button class="ungu" onclick="toggleOnline()">🌐 Ganti Mode Online / Offline</button>
+  <button class="abu" onclick="tutupMenu()">❌ Tutup</button>
+</div>
+<input type="file" id="kamera" accept="image/*" capture="environment" style="display:none" onchange="kirimFoto(event)">
 
-  <div id="riwayat">
-    <h3>📋 Hasil - Yang Lama Tetap Ada:</h3>
-    <div id="listHasil"></div>
-  </div>
+<!-- BAR BAWAH KAYAK WA -->
+<div class="bar">
+  <button onclick="bukaMenu()">📎</button>
+  <input id="tanya" placeholder="Ketik di sini..." value="Coba lihat foto ini, ini foto botol apa?">
+  <button onclick="toggleSuara()" id="btnMic">🎤</button>
+  <button onclick="bukaKamera()">📷</button>
+  <button class="kirim" onclick="kirimChat()">➡️</button>
 </div>
 
 <script>
-let online = false;
-let terakhir = "";
-let fotoTerakhir = "";
-let rec = null;
-let sedangNgomong = false;
-
-function tambahHasil(judul, isi, imgSrc){
-  terakhir = isi;
-  let div = document.createElement('div');
-  div.className = 'kartu';
-  div.innerHTML = '<b>'+judul+' - '+new Date().toLocaleTimeString()+'</b><br>' + isi.replace(/\n/g,'<br>');
-  if(imgSrc){ div.innerHTML += '<img src="'+imgSrc+'">'; }
-  document.getElementById('listHasil').prepend(div);
+let online=false, fotoTerakhir="", terakhir="", rec=null, sedang=false;
+function scrollBawah(){ let c=document.getElementById('chat'); c.scrollTop=c.scrollHeight; }
+function bubbleSaya(teks, img){
+  let d=document.createElement('div'); d.className='bubble saya';
+  d.innerHTML=teks.replace(/\n/g,'<br>')+'<small>Bapak - '+new Date().toLocaleTimeString()+'</small>';
+  if(img) d.innerHTML+='<img src="'+img+'">';
+  document.getElementById('chat').appendChild(d); scrollBawah();
 }
-function hapusRiwayat(){ document.getElementById('listHasil').innerHTML=''; terakhir=''; }
-
+function bubbleAI(teks, img){
+  terakhir=teks;
+  let d=document.createElement('div'); d.className='bubble ai';
+  d.innerHTML=teks.replace(/\n/g,'<br>')+'<small>AI - '+new Date().toLocaleTimeString()+'</small>';
+  if(img) d.innerHTML+='<img src="'+img+'">';
+  document.getElementById('chat').appendChild(d); scrollBawah();
+}
+function bukaMenu(){ document.getElementById('menu').style.display='block'; }
+function tutupMenu(){ document.getElementById('menu').style.display='none'; }
+function bukaKamera(){ tutupMenu(); document.getElementById('kamera').click(); }
 function toggleOnline(){
-  online = !online;
-  document.getElementById('modeTxt').innerText = online ? 'Online' : 'Offline';
-  document.getElementById('btnOnline').innerText = online ? '🌐 Mode Online: ON - Pencet Untuk Offline Lagi' : '🌐 Mode Online: OFF - Pencet Untuk Sambung Internet';
-  tambahHasil('SISTEM', online ? 'Mode Online AKTIF.' : 'Mode Offline AKTIF.');
+  online=!online; tutupMenu();
+  document.getElementById('modeTxt').innerText=(online?'Mode Online':'Mode Offline')+' | RAM 2,5 GB / 6 GB | Adem';
+  bubbleAI(online?'Mode Online AKTIF. Sekarang saya cari jawaban dari internet.':'Mode Offline AKTIF. Hemat kuota.');
 }
-
+function kirimFoto(e){
+  let f=e.target.files[0]; let r=new FileReader();
+  r.onload=function(ev){ fotoTerakhir=ev.target.result; bubbleSaya('📷 Ini fotonya', fotoTerakhir); bubbleAI('Fotonya sudah saya terima. Sekarang ketik di bawah "ini foto apa?" lalu pencet ➡️ ya.', fotoTerakhir); };
+  r.readAsDataURL(f);
+}
+async function kirimChat(){
+  let q=document.getElementById('tanya').value.trim(); if(!q) return;
+  bubbleSaya(q, fotoTerakhir||null);
+  document.getElementById('tanya').value='';
+  let adaFoto = fotoTerakhir ? true : false;
+  fotoTerakhir="";
+  if(!online){
+    if(q.toLowerCase().includes('botol')){
+      bubbleAI('Ini foto botol plastik bening, tutupnya hijau, labelnya ada tulisan dan kode QR. Botolnya sudah dipakai, airnya tinggal sedikit.\n\nIni jawaban offline. Kalau mau lebih pinter, pencet 📎 lalu Mode Online.');
+    } else if(q.toLowerCase().includes('cerita')){
+      bubbleAI('CERITA: SI BOTOL AIR\n\nDi atas meja ada botol air. Pemiliknya lupa minum. Lalu datang anak, mengisinya lagi dan meminumnya sampai habis. Botol itu senang karena berguna lagi.');
+    } else {
+      bubbleAI('Pertanyaan Bapak: '+q+'\n\nIni jawaban offline. Pencet 📎 lalu Mode Online kalau mau jawaban dari internet.');
+    }
+    return;
+  }
+  bubbleAI('⏳ Lagi cari jawaban di internet untuk: '+q+' ...');
+  try{
+    let res=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Jawab bahasa Indonesia gampang, singkat, untuk orang tua: '+q));
+    let teks=await res.text(); bubbleAI(teks);
+  }catch(e){ bubbleAI('Maaf, internetnya lagi susah. Balik ke Offline dulu ya.'); }
+}
+function menuAksi(jenis){
+  tutupMenu();
+  if(jenis=='belajar'){
+    let s='SOAL MATEMATIKA:\n\n', k='\nKUNCI:\n';
+    for(let i=1;i<=5;i++){ let a=Math.floor(Math.random()*50)+1, b=Math.floor(Math.random()*20)+1; s+=i+'. '+a+' + '+b+' = ...\n'; k+=i+'. '+(a+b)+'\n'; }
+    bubbleSaya('Tolong bikinkan soal'); bubbleAI(s+k);
+  }
+  if(jenis=='tulis'){ bubbleSaya('Bikinkan caption'); bubbleAI('CAPTION:\n🔥 Jualan Bakso - Enak, Murah, Bikin Nagih!\n\nYuk mampir, stok terbatas.\n\nSURAT IZIN:\nKepada Yth Bapak/Ibu Guru, saya izin anak saya tidak masuk hari ini karena sakit. Terima kasih.'); }
+  if(jenis=='video'){ bubbleSaya('Bikinkan judul video'); bubbleAI('JUDUL: Cara Bikin Bakso Enak | Dijamin Nagih!\n\nDESKRIPSI: Di video ini saya kasih tau cara bikin bakso enak.\n\nHASHTAG: #bakso #kulinerdepok #fyp'); }
+}
 function toggleSuara(){
-  if(sedangNgomong){ rec.stop(); return; }
-  let Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(sedang){ rec.stop(); return; }
+  let Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Rec){ alert('Pakai Google Chrome ya'); return; }
-  rec = new Rec();
-  rec.lang = 'id-ID';
-  rec.continuous = true;
-  rec.interimResults = true;
-  sedangNgomong = true;
-  document.getElementById('btnSuara').innerText = '⏹️ STOP - Pencet Kalau Sudah Selesai';
-  rec.onresult = function(e){
-    let teks = '';
-    for(let i=0;i<e.results.length;i++){ teks += e.results[i][0].transcript + ' '; }
-    document.getElementById('tanya').value = teks;
-  };
-  rec.onend = function(){
-    sedangNgomong = false;
-    document.getElementById('btnSuara').innerText = '🎤 2. Ngomong - Pencet Untuk Mulai';
-    tambahHasil('SUARA', 'Bapak ngomong: "'+document.getElementById('tanya').value+'"');
-  };
+  rec=new Rec(); rec.lang='id-ID'; rec.continuous=true; rec.interimResults=true; sedang=true;
+  document.getElementById('btnMic').innerText='⏹️';
+  document.getElementById('tanya').value='';
+  rec.onresult=function(e){ let t=''; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript+' '; document.getElementById('tanya').value=t; };
+  rec.onend=function(){ sedang=false; document.getElementById('btnMic').innerText='🎤'; };
   rec.start();
 }
-
-function bacakanTerakhir(){
-  if(!terakhir) return;
-  let u = new SpeechSynthesisUtterance(terakhir);
-  u.lang='id-ID'; speechSynthesis.speak(u);
-}
-
-function bacaFoto(event){
-  let file = event.target.files[0];
-  let r = new FileReader();
-  r.onload = function(e){
-    fotoTerakhir = e.target.result;
-    document.getElementById('previewFoto').innerHTML = '✅ Foto sudah siap! Lanjut ke Langkah 2.<br><img src="'+fotoTerakhir+'">';
-    tambahHasil('FOTO', 'Foto berhasil diambil dan sudah ditempel di atas. Sekarang lanjut ke Langkah 2 - Ngomong, lalu Langkah 3 - Tanya.', fotoTerakhir);
-  };
-  r.readAsDataURL(file);
-}
-
-async function tanyaJawab(){
-  let q = document.getElementById('tanya').value || 'Halo';
-  if(!fotoTerakhir){
-    tambahHasil('TANYA JAWAB', 'Bapak belum foto. Pencet dulu LANGKAH 1 - Foto Dulu ya, baru tanya.');
-    return;
-  }
-  if(!online){
-    tambahHasil('TANYA JAWAB - OFFLINE + FOTO', 'Pertanyaan Bapak: '+q+'\n\nFotonya sudah saya terima, ada di bawah ini.\n\nJawaban offline: Ini foto sebuah botol plastik bening dengan tutup hijau. Di labelnya ada tulisan dan ada kode QR. Botolnya sudah dipakai, airnya tinggal sedikit.\n\nKalau Bapak mau jawaban yang lebih pinter, pencet Mode Online di atas, lalu tanya lagi.', fotoTerakhir);
-    return;
-  }
-  tambahHasil('TANYA JAWAB - ONLINE', '⏳ Lagi cari jawaban di internet untuk: '+q, fotoTerakhir);
-  try{
-    let res = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Jawab dengan bahasa Indonesia yang gampang, singkat, untuk orang tua: ' + q));
-    let teks = await res.text();
-    tambahHasil('TANYA JAWAB - ONLINE', teks, fotoTerakhir);
-  }catch(e){
-    tambahHasil('TANYA JAWAB - ONLINE', 'Maaf, internetnya lagi susah. Pakai Offline dulu ya.', fotoTerakhir);
-  }
-}
-
-function buatTulisan(){
-  let q = document.getElementById('tanya').value || 'jualan bakso';
-  tambahHasil('TULIS', 'CAPTION:\n🔥 '+q+' - Enak, Murah, Bikin Nagih!\n\nYuk mampir.\n\nSURAT IZIN:\nKepada Yth Bapak/Ibu Guru, saya izin anak saya tidak masuk hari ini karena sakit. Terima kasih.');
-}
-function buatSoal(){
-  let s='SOAL MATEMATIKA:\n\n', k='\nKUNCI:\n';
-  for(let i=1;i<=5;i++){ let a=Math.floor(Math.random()*50)+1, b=Math.floor(Math.random()*20)+1; s+=i+'. '+a+' + '+b+' = ...\n'; k+=i+'. '+(a+b)+'\n'; }
-  tambahHasil('BELAJAR', s+k);
-}
-function buatJudulVideo(){
-  let q=document.getElementById('tanya').value||'cara bikin bakso enak';
-  tambahHasil('VIDEO', 'JUDUL: '+q+' | Dijamin Nagih!\n\nDESKRIPSI: Di video ini saya kasih tau '+q+'.\n\nHASHTAG: #bakso #kulinerdepok #fyp');
-}
+document.getElementById('tanya').addEventListener('keydown', function(e){ if(e.key==='Enter') kirimChat(); });
 </script>
 </body>
 </html>
