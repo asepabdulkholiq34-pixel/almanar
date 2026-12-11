@@ -3,150 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Ringan 6GB - V4 Rapi + Online</title>
+<title>AI Ringan 6GB - V5 Langkah 1-2-3</title>
 <style>
   body{font-family:Arial,sans-serif;background:#eef6ff;margin:0;padding:10px}
   .box{background:white;border-radius:15px;padding:12px;max-width:520px;margin:auto}
-  h1{text-align:center;color:#1a73e8;font-size:22px;margin:5px}
-  .status{background:#e6f4ea;padding:10px;border-radius:10px;text-align:center;font-size:14px}
+  h1{text-align:center;color:#1a73e8;font-size:22px}
+  .status{background:#e6f4ea;padding:10px;border-radius:10px;text-align:center}
   textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
-  button{width:100%;padding:13px;margin:5px 0;font-size:16px;border:none;border-radius:12px;background:#1a73e8;color:white}
+  button{width:100%;padding:14px;margin:5px 0;font-size:17px;border:none;border-radius:12px;background:#1a73e8;color:white}
   .hijau{background:#0d9d6e} .kuning{background:#f9ab00;color:black} .ungu{background:#7b1fa2} .abu{background:#666}
-  /* HASIL DIPISAH DI BAWAH, TIDAK DI TENGAH TOMBOL */
-  #riwayat{margin-top:15px;border-top:2px solid #1a73e8;padding-top:10px}
-  .kartu{background:#f1f3f4;padding:12px;border-radius:10px;margin-bottom:10px;white-space:pre-wrap;font-size:15px}
-  .kartu img{width:100%;border-radius:10px;margin-top:8px}
-  .label{font-size:12px;color:#666}
+  .preview{border:2px dashed #1a73e8;border-radius:10px;padding:8px;text-align:center;margin:8px 0}
+  .preview img{width:100%;border-radius:10px}
+  .kartu{background:#f1f3f4;padding:12px;border-radius:10px;margin-bottom:10px;white-space:pre-wrap}
 </style>
 </head>
 <body>
 <div class="box">
-  <h1>AI Ringan 6GB - V4</h1>
-  <div class="status">✅ Mode: <span id="modeTxt">Offline</span> | RAM: 2,5 GB / 6 GB | Adem</div>
+  <h1>AI Ringan 6GB - V5</h1>
+  <div class="status">Cara pakai: 1. Foto -> 2. Ngomong -> 3. Tanya</div>
 
-  <p><b>Tulis atau ngomong di sini:</b></p>
-  <textarea id="tanya" rows="3" placeholder="Contoh: buatkan sebuah cerita pendek...">buatkan sebuah cerita pendek</textarea>
-
-  <!-- SUARA DIPERBAIKI: ADA STOP -->
-  <button class="kuning" id="btnSuara" onclick="toggleSuara()">🎤 Ngomong - Pencet Untuk Mulai</button>
-  <button class="kuning" onclick="bacakanTerakhir()">🔊 Bacakan Hasil Terakhir</button>
-
-  <!-- TOMBOL ONLINE BENERAN -->
-  <button class="ungu" id="btnOnline" onclick="toggleOnline()">🌐 Mode Online: OFF - Pencet Untuk Sambung Internet</button>
-
-  <button onclick="tanyaJawab()">💬 Tanya & Jawab</button>
-  <button class="hijau" onclick="buatTulisan()">✍️ Tulis Surat / Caption / Cerita</button>
-  <button onclick="document.getElementById('kamera').click()">📷 Foto / Buka Kamera</button>
-  <input type="file" id="kamera" accept="image/*" capture="environment" style="display:none" onchange="bacaFoto(event)">
-  <button class="hijau" onclick="buatSoal()">📚 Belajar - Bikin Soal</button>
-  <button onclick="buatJudulVideo()">🎬 Video - Bikin Judul</button>
-  <button class="abu" onclick="hapusRiwayat()">🗑️ Hapus Semua Hasil</button>
-
-  <!-- HASIL SELALU DI BAWAH, TIDAK HILANG -->
-  <div id="riwayat">
-    <h3>📋 Hasil - Yang Lama Tetap Ada Di Bawah:</h3>
-    <div id="listHasil"></div>
-  </div>
-</div>
-
-<script>
-let online = false;
-let terakhir = "";
-let rec = null;
-let sedangNgomong = false;
-
-function tambahHasil(judul, isi, imgSrc){
-  terakhir = isi;
-  let div = document.createElement('div');
-  div.className = 'kartu';
-  div.innerHTML = '<div class="label">'+judul+' - '+new Date().toLocaleTimeString()+'</div>' + isi.replace(/\n/g,'<br>');
-  if(imgSrc){ div.innerHTML += '<img src="'+imgSrc+'">'; }
-  document.getElementById('listHasil').prepend(div);
-}
-function hapusRiwayat(){ document.getElementById('listHasil').innerHTML=''; terakhir=''; }
-
-function toggleOnline(){
-  online = !online;
-  document.getElementById('modeTxt').innerText = online ? 'Online' : 'Offline';
-  document.getElementById('btnOnline').innerText = online ? '🌐 Mode Online: ON - Pencet Untuk Offline Lagi' : '🌐 Mode Online: OFF - Pencet Untuk Sambung Internet';
-  tambahHasil('SISTEM', online ? 'Mode Online AKTIF. Sekarang Tanya Jawab akan cari jawaban dari internet.' : 'Mode Offline AKTIF. Jawaban dari dalam HP, hemat kuota.');
-}
-
-// SUARA BARU: TERUS MENDENGARKAN SAMPAI PENCET STOP
-function toggleSuara(){
-  if(sedangNgomong){ rec.stop(); return; }
-  let Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!Rec){ alert('Pakai Google Chrome ya'); return; }
-  rec = new Rec();
-  rec.lang = 'id-ID';
-  rec.continuous = true; // INI KUNCINYA: TIDAK PUTUS
-  rec.interimResults = true;
-  sedangNgomong = true;
-  document.getElementById('btnSuara').innerText = '⏹️ STOP - Pencet Kalau Sudah Selesai Ngomong';
-  document.getElementById('tanya').value = '';
-  let hasilSementara = '';
-  rec.onresult = function(e){
-    let teks = '';
-    for(let i=0;i<e.results.length;i++){ teks += e.results[i][0].transcript + ' '; }
-    document.getElementById('tanya').value = teks;
-  };
-  rec.onend = function(){
-    sedangNgomong = false;
-    document.getElementById('btnSuara').innerText = '🎤 Ngomong - Pencet Untuk Mulai';
-    tambahHasil('SUARA', 'Bapak ngomong: "'+document.getElementById('tanya').value+'"');
-  };
-  rec.start();
-}
-
-function bacakanTerakhir(){
-  if(!terakhir) return;
-  let u = new SpeechSynthesisUtterance(terakhir);
-  u.lang='id-ID'; speechSynthesis.speak(u);
-}
-
-async function tanyaJawab(){
-  let q = document.getElementById('tanya').value || 'Halo';
-  if(!online){
-    // OFFLINE: BISA BIKIN CERITA BENERAN, BUKAN CUMA CONTOH
-    if(q.toLowerCase().includes('cerita')){
-      tambahHasil('TANYA JAWAB - OFFLINE', 'CERITA PENDEK: SI BOTOL AIR\n\nDi atas meja ada botol air. Botol itu hampir kosong. Pemiliknya lupa minum.\n\nLalu datang seorang anak. Anak itu mengambil botol itu, mengisinya lagi, dan meminumnya sampai habis.\n\nBotol itu senang, karena akhirnya dia berguna lagi.\n\nPesan: Jangan lupa minum air ya!');
-    } else {
-      tambahHasil('TANYA JAWAB - OFFLINE', 'Pertanyaan Bapak: '+q+'\n\nIni jawaban offline. Kalau mau jawaban pinter seperti Meta AI, pencet tombol Mode Online di atas, lalu tanya lagi.');
-    }
-    return;
-  }
-  // ONLINE: PAKAI API GRATIS, TIDAK PERLU KUNCI
-  tambahHasil('TANYA JAWAB - ONLINE', '⏳ Lagi cari jawaban di internet untuk: '+q+' ...');
-  try{
-    let res = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Jawab dengan bahasa Indonesia yang gampang, singkat, untuk orang tua: ' + q));
-    let teks = await res.text();
-    tambahHasil('TANYA JAWAB - ONLINE', teks);
-  }catch(e){
-    tambahHasil('TANYA JAWAB - ONLINE', 'Maaf, internetnya lagi susah. Coba matikan Online, pakai Offline dulu ya.');
-  }
-}
-
-function buatTulisan(){
-  let q = document.getElementById('tanya').value || 'jualan bakso';
-  tambahHasil('TULIS', 'CAPTION:\n🔥 '+q+' - Enak, Murah, Bikin Nagih!\n\nYuk mampir, stok terbatas.\n\nSURAT IZIN:\nKepada Yth Bapak/Ibu Guru, saya izin anak saya tidak masuk hari ini karena sakit. Terima kasih.');
-}
-function bacaFoto(event){
-  let file = event.target.files[0];
-  let r = new FileReader();
-  r.onload = function(e){
-    tambahHasil('FOTO', 'Foto berhasil diambil. Ini fotonya di bawah. Di versi ini foto masuk ke dalam kotak Hasil, jadi tidak loncat-loncat.\n\nKalau foto tulisan, coba pencet Mode Online lalu Tanya Jawab, tanya "tolong bacakan tulisan di foto ini" - tapi untuk sekarang AI belum bisa lihat foto, jadi Bapak ceritakan isi fotonya ya.', e.target.result);
-  };
-  r.readAsDataURL(file);
-}
-function buatSoal(){
-  let s='SOAL MATEMATIKA:\n\n', k='\nKUNCI:\n';
-  for(let i=1;i<=5;i++){ let a=Math.floor(Math.random()*50)+1, b=Math.floor(Math.random()*20)+1; s+=i+'. '+a+' + '+b+' = ...\n'; k+=i+'. '+(a+b)+'\n'; }
-  tambahHasil('BELAJAR', s+k);
-}
-function buatJudulVideo(){
-  let q=document.getElementById('tanya').value||'cara bikin bakso enak';
-  tambahHasil('VIDEO', 'JUDUL: '+q+' | Dijamin Nagih!\n\nDESKRIPSI: Di video ini saya kasih tau '+q+'.\n\nHASHTAG: #bakso #kulinerdepok #fyp');
-}
-</script>
-</body>
-</html>
+  <!-- LANGKAH 1 -->
+  <h3>
