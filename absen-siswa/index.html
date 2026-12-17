@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a7a42">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Absen Siswa">
+<title>Absen Siswa Kelas 11</title>
+<style>
+*{box-sizing:border-box}
+body{font-size:16px;max-width:480px;margin:0 auto;padding:12px;overflow-x:hidden;font-family:system-ui,Arial}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 6px #ddd;max-width:100%;overflow:hidden}
+h2{margin:0 0 8px;color:#0a7a42;font-size:22px}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;max-width:100%}
+button{width:100%;padding:13px;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;max-width:100%}
+.btn-hijau{background:#0a9d4e;color:#fff}.btn-oranye{background:#ef6c00;color:#fff}
+.tab{display:flex;gap:8px;margin-bottom:12px;width:100%}.tab button{flex:1;width:auto;min-width:0;padding:12px 6px;font-size:14px}
+.tab-btn{background:#e5e7eb;color:#111}.tab-btn.aktif{background:#16a34a;color:#fff}
+#btnInstall{display:none;background:#111;color:#fff;margin-bottom:12px}
+</style></head>
+<body><div id="app"></div>
+<script>
+var API_URL = "https://script.google.com/macros/s/PASTE_LINK_EXEC_BAPAK_DISINI/exec";
+var params = new URLSearchParams(location.search);
+var PAGE = params.get('page') || 'siswa';
+var user = JSON.parse(localStorage.getItem('absen_user')||'null');
+function api(action, obj){
+  var q = new URLSearchParams({action:action, ...obj});
+  return fetch(API_URL + '?' + q.toString()).then(function(r){return r.json();});
+}
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; var b=document.getElementById('btnInstall'); if(b) b.style.display='block'; });
+function installPWA(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert('Pencet titik tiga > Tambahkan ke Layar Utama / Instal Aplikasi'); } }
+function btnInstallHtml(){ return '<button id="btnInstall" onclick="installPWA()">⬇️ INSTAL APLIKASI - Pasang di Menu Utama</button>'; }
+function tampilSiswa(){
+  var namaSimpan=user?user.nama:''; var kelasSimpan=user?user.kelas:'';
+  document.getElementById('app').innerHTML = btnInstallHtml() + '<div class="card"><h2>Absen Siswa</h2><p>Kelas 11 AKL dan 11 TKJ</p><label>Nama Lengkap</label><input id="nama" placeholder="Contoh: Ahmad Fauzi" value="'+namaSimpan+'"><label>Pilih Kelas</label><select id="kelas"><option value="11 AKL">11 AKL</option><option value="11 TKJ">11 TKJ</option></select><label>PIN (Kosongkan kalau belum punya PIN)</label><input id="pin" placeholder="Kosongkan kalau belum daftar" inputmode="numeric"><button class="btn-hijau" onclick="doMasuk()">MASUK</button><p id="pesan" style="color:red"></p></div><div class="card"><b>Cara Pakai:</b><br>1. Pertama kali: Isi Nama + Kelas saja, PIN dikosongkan, pencet MASUK. Kamu dapat PIN.<br>2. Besoknya: Isi Nama + PIN, pencet MASUK. Langsung HADIR.</div>';
+  if(kelasSimpan) document.getElementById('kelas').value=kelasSimpan;
+  if(deferredPrompt) document.getElementById('btnInstall').style.display='block';
+}
+function doMasuk(){
+  var nama=document.getElementById('nama').value.trim(); var kelas=document.getElementById('kelas').value; var pin=document.getElementById('pin').value.trim();
+  if(!nama) return alert('Isi nama dulu');
+  if(!pin){ api('daftar',{nama:nama,kelas:kelas}).then(function(r){ if(r.ok){ alert('Berhasil Daftar! PIN Kamu: '+r.pin+' - Dicatat ya!'); user={nama:r.nama,kelas:r.kelas,pin:r.pin}; localStorage.setItem('absen_user',JSON.stringify(user)); tampilDalam(); } else { alert(r.pesan); } }); }
+  else { api('login',{nama:nama,pin:pin}).then(function(r){ if(r.ok){ user={nama:r.nama,kelas:r.kelas,pin:r.pin}; localStorage.setItem('absen_user',JSON.stringify(user)); tampilDalam(); } else { alert('Anda belum daftar. Hapus PIN-nya dulu. Pencet MASUK tanpa PIN untuk DAFTAR.'); document.getElementById('pin').value=''; } }); }
+}
+function tampilDalam(){ document.getElementById('app').innerHTML = btnInstallHtml() + '<div class="card"><h2>Halo, '+user.nama+'</h2><p>Kelas: '+user.kelas+' - PIN: '+user.pin+'</p><button class="btn-hijau" onclick="doHadir()">HADIR - Saya Hadir Hari Ini</button><p id="pesan"></p><br><button class="btn-oranye" onclick="logout()">Keluar / Ganti Akun</button></div>'; if(deferredPrompt) document.getElementById('btnInstall').style.display='block'; }
+function doHadir(){ document.getElementById('pesan').innerText='Menyimpan...'; api('hadir',{nama:user.nama,kelas:user.kelas}).then(function(r){ alert(r.pesan); document.getElementById('pesan').innerText=r.pesan; }); }
+function logout(){ localStorage.removeItem('absen_user'); user=null; tampilSiswa(); }
+function tampilGuru(){ document.getElementById('app').innerHTML = btnInstallHtml() + '<div class="card"><h2>Absen Wali Kelas - Khusus Guru</h2><p>Halo, Bapak. Ini halaman guru.</p><div class="tab"><button class="tab-btn aktif" id="t1" onclick="showAbsen()">📋 1. ABSENSI HARI INI</button><button class="tab-btn" id="t2" onclick="showPin()">🔑 2. PIN SISWA</button></div><div id="isi">Memuat...</div></div>'; showAbsen(); }
+function showAbsen(){
+  document.getElementById('isi').innerHTML='Memuat...';
+  api('list',{}).then(function(res){ var list=res.data||[]; if(!list.length){ document.getElementById('isi').innerHTML='<b>Absensi - Total 0 orang</b><p>Belum ada yang pencet HADIR.</p>'; return; }
+  var h='<b>Absensi - Total '+list.length+' orang</b><p style="font-size:13px;color:#666">Tanggal: '+list[0].tanggal+'</p>';
+  list.forEach(function(x){ var warna='#16a34a'; if(x.status=='IZIN') warna='#2563eb'; if(x.status=='SAKIT') warna='#f59e0b'; if(x.status=='ALPA') warna='#dc2626';
+  h+='<div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:10px 0"><div style="display:flex;justify-content:space-between"><b>'+x.nama+'</b><span style="background:'+warna+';color:#fff;padding:4px 10px;border-radius:20px;font-size:12px">'+x.status+'</span></div><div style="font-size:14px;color:#444;margin-top:6px">'+x.kelas+' • '+x.tanggal+' • Jam '+x.jam+'</div><select onchange="ubah('+x.baris+',this.value)" style="margin-top:8px"><option value="HADIR" '+(x.status=='HADIR'?'selected':'')+'>HADIR</option><option value="IZIN" '+(x.status=='IZIN'?'selected':'')+'>IZIN</option><option value="SAKIT" '+(x.status=='SAKIT'?'selected':'')+'>SAKIT</option><option value="ALPA" '+(x.status=='ALPA'?'selected':'')+'>ALPA</option></select></div>'; });
+  document.getElementById('isi').innerHTML=h; });
+}
+function showPin(){ document.getElementById('isi').innerHTML='Memuat...'; api('pin',{}).then(function(res){ var list=res.data||[]; var h='<b>PIN Siswa - '+list.length+' orang sudah daftar</b>'; list.forEach(function(x){ h+='<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin:8px 0;display:flex;justify-content:space-between"><span><b>'+x.nama+'</b><br><span style="font-size:13px">'+x.kelas+'</span></span><span style="font-weight:bold;color:#0a7a42">PIN '+x.pin+'</span></div>'; }); if(!list.length) h+='<p>Belum ada yang daftar.</p>'; document.getElementById('isi').innerHTML=h; }); }
+function ubah(baris,val){ api('ubah',{baris:baris,status:val}).then(function(){ showAbsen(); }); }
+if(PAGE=='guru') tampilGuru(); else { if(user) tampilDalam(); else tampilSiswa(); }
+</script></body></html>
