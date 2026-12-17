@@ -1,0 +1,13 @@
+{
+  "name": "Absen Guru Kelas 11",
+  "short_name": "Absen Guru",
+  "description": "Absen Guru Kelas 11 AKL dan 11 TKJ",
+  "start_url": "./guru.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1976d2",
+  "icons": [
+    { "src": "https://cdn-icons-png.flaticon.com/512/3135/3135815.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "https://cdn-icons-png.flaticon.com/512/3135/3135815.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
