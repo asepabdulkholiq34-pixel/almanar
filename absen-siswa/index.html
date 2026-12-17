@@ -19,6 +19,10 @@ button{width:100%;padding:13px;border:0;border-radius:10px;font-size:16px;font-w
 .tab{display:flex;gap:8px;margin-bottom:12px;width:100%}.tab button{flex:1;width:auto;min-width:0;padding:12px 6px;font-size:14px}
 .tab-btn{background:#e5e7eb;color:#111}.tab-btn.aktif{background:#16a34a;color:#fff}
 #btnInstall{display:none;background:#111;color:#fff;margin-bottom:12px}
+  .btn-bulat{width:180px;height:180px;border-radius:50%;background:#0a9d4e;color:#fff;font-size:20px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(10,157,78,.4);margin:28px auto 10px auto;line-height:1.2}
+.btn-bulat span{font-size:13px;font-weight:normal;margin-top:4px}
+.wrap-hadir{text-align:center;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.btn-bawah{width:100%;margin-top:40px}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -47,7 +51,7 @@ function doMasuk(){
   if(!pin){ api('daftar',{nama:nama,kelas:kelas}).then(function(r){ if(r.ok){ alert('Berhasil Daftar! PIN Kamu: '+r.pin+' - Dicatat ya!'); user={nama:r.nama,kelas:r.kelas,pin:r.pin}; localStorage.setItem('absen_user',JSON.stringify(user)); tampilDalam(); } else { alert(r.pesan); } }); }
   else { api('login',{nama:nama,pin:pin}).then(function(r){ if(r.ok){ user={nama:r.nama,kelas:r.kelas,pin:r.pin}; localStorage.setItem('absen_user',JSON.stringify(user)); tampilDalam(); } else { alert('Anda belum daftar. Hapus PIN-nya dulu. Pencet MASUK tanpa PIN untuk DAFTAR.'); document.getElementById('pin').value=''; } }); }
 }
-function tampilDalam(){ document.getElementById('app').innerHTML = btnInstallHtml() + '<div class="card"><h2>Halo, '+user.nama+'</h2><p>Kelas: '+user.kelas+' - PIN: '+user.pin+'</p><button class="btn-hijau" onclick="doHadir()">HADIR - Saya Hadir Hari Ini</button><p id="pesan"></p><br><button class="btn-oranye" onclick="logout()">Keluar / Ganti Akun</button></div>'; if(deferredPrompt) document.getElementById('btnInstall').style.display='block'; }
+function tampilDalam(){ document.getElementById('app').innerHTML = btnInstallHtml() + '<div class="card"><h2 style="text-align:center">Halo, '+user.nama+'</h2><p style="text-align:center">Kelas: '+user.kelas+' - PIN: '+user.pin+'</p><div class="wrap-hadir"><button class="btn-bulat" onclick="doHadir()">HADIR<span>Saya Hadir<br>Hari Ini</span></button><p id="pesan" style="min-height:20px"></p><button class="btn-oranye btn-bawah" onclick="logout()">Keluar / Ganti Akun</button></div></div>'; if(deferredPrompt) document.getElementById('btnInstall').style.display='block'; }
 function doHadir(){ document.getElementById('pesan').innerText='Menyimpan...'; api('hadir',{nama:user.nama,kelas:user.kelas}).then(function(r){ alert(r.pesan); document.getElementById('pesan').innerText=r.pesan; }); }
 function logout(){ localStorage.removeItem('absen_user'); user=null; tampilSiswa(); }
 function tampilGuru(){ document.getElementById('app').innerHTML = btnInstallHtml() + '<div class="card"><h2>Absen Wali Kelas - Khusus Guru</h2><p>Halo, Bapak. Ini halaman guru.</p><div class="tab"><button class="tab-btn aktif" id="t1" onclick="showAbsen()">📋 1. ABSENSI HARI INI</button><button class="tab-btn" id="t2" onclick="showPin()">🔑 2. PIN SISWA</button></div><div id="isi">Memuat...</div></div>'; showAbsen(); }
