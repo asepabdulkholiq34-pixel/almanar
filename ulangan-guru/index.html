@@ -51,6 +51,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <label>Pertanyaan</label><textarea id="teksSoal" rows="3" placeholder="Tulis soal..."></textarea>
 <div id="boxPG"><label>Jawaban A</label><input id="opsiA"><label>Jawaban B</label><input id="opsiB"><label>Jawaban C</label><input id="opsiC"><label>Jawaban D</label><input id="opsiD"><label>Jawaban E</label><input id="opsiE"><label>Kunci</label><select id="kunciPG"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
 <div id="boxEssay" class="hidden"><label>🔑 Kata Kunci Jawaban Essay (pisah pakai koma)</label><input id="kunciEssay" placeholder="Contoh: amanah, jujur, tanggung jawab"><p class="small">Makin banyak kata kunci ketemu, makin tinggi nilai otomatisnya, Pak.</p><label>Nilai Maksimal Essay</label><input id="nilaiMaxEssay" type="number" value="100"></div>
+<label style="display:block"><input type="checkbox" id="acakSoal" onchange="toggleAcak()" style="width:auto"> 🔀 Acak Pilihan A-E</label>
+<label style="display:block"><input type="checkbox" id="acakUrutanSoal" onchange="toggleAcakUrutan()" style="width:auto"> 🔀 Acak Urutan Soal</label>
 <button class="btn" onclick="tambahSoal()">+ Tambah Soal Ini</button>
 <button class="btn" onclick="copySoalKeSheet()" style="background:#22c55e">📋 Copy Semua Soal ke Google Sheet</button>
 <button class="btn" onclick="isiOtomatis()" style="background:#f59e0b">⚡ Isi Otomatis 8 Soal Yusuf</button>
@@ -59,10 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 <input type="text" id="linkSheetUlangan" placeholder="Atau tempel Link Google Sheet di sini, Pak" style="margin-top:8px">
 <button onclick="imporLinkUlangan()" style="background:#0ea5e9;color:white">📥 Impor dari Link Google Sheet</button>
 <div style="background:#fef9c3;padding:12px;border-radius:10px;margin-top:10px"><b>🔒 Ganti Kode Ulangan</b><label>Kode 10</label><input id="kodeUL10Baru"><label>Kode 11</label><input id="kodeUL11Baru"><label>Kode 12</label><input id="kodeUL12Baru"><button class="btn" onclick="simpanKode()" style="background:#f59e0b">💾 Simpan Kode</button></div>
-<div class="warn">⚠️ <b>AMAN, Pak:</b> Hapus Soal <b>TIDAK</b> akan hapus Jawaban siswa. Jawaban tersimpan terpisah + fotokopi soal ikut tersimpan.</div>
-<div class="flex" style="margin-top:8px"><button class="btn2" onclick="hapusSemuaSoal()" style="background:#fee2e2">🗑️ Hapus Semua Soal</button><button class="btn2" onclick="hapusSemuaJawaban()" style="background:#fee2e2">🗑️ Hapus Semua Jawaban</button></div>
-<label style="margin-top:12px;display:block"><input type="checkbox" id="acakSoal" onchange="toggleAcak()" style="width:auto"> Acak Pilihan A-E</label>
-<label><input type="checkbox" id="acakUrutanSoal" onchange="toggleAcakUrutan()" style="width:auto"> Acak Urutan Soal</label>
+<div class="warn">⚠️ <b>AMAN, Pak:</b> Hapus Soal <b>TIDAK</b> akan hapus Jawaban siswa.</div>
 <h3>Daftar Soal:</h3><div id="listSoalUlangan"></div>
 </div>
 </div>
@@ -104,6 +103,7 @@ html+=soalKelas.map((s,i)=>`<div style="border:1px solid #eee;padding:10px;borde
 html+=`<h4>📋 Tabel Nilai ${kelasPilih} - ${jwbKelas.length} siswa</h4><table><tr><th>Nama</th><th>PG</th><th>Esai</th><th>Akhir</th></tr>`;
 if(!jwbKelas.length) html+=`<tr><td colspan=4>Belum ada jawaban</td></tr>`;
 jwbKelas.forEach(j=>{html+=`<tr><td>${j.nama}</td><td>${j.nilaiPG}</td><td>${j.nilaiEssay===''||j.nilaiEssay==null?'Belum':j.nilaiEssay}</td><td><b>${j.nilaiAkhir}</b></td></tr>`;});
+html+=`<div class="flex"><button class="btn2" onclick="hapusSoalKelas('${kelasPilih}')" style="background:#fee2e2">🗑️ Hapus Soal ${kelasPilih} Saja</button><button class="btn2" onclick="hapusJawabanKelas('${kelasPilih}')" style="background:#fee2e2">🗑️ Hapus Jawaban ${kelasPilih} Saja</button></div>`;                                          
 html+=`</table><button class="btn" onclick="downloadCSV()" style="background:#16a34a;margin-top:10px">📥 Download Nilai - CSV</button>`;
 html+=`<h4>📝 Jawaban & Koreksi ${kelasPilih}</h4>`;document.getElementById(idIsi).innerHTML=html;
 // tampilkan detail jawaban di bawah tabel, pakai fungsi lama tapi difilter
@@ -125,6 +125,18 @@ function isiOtomatis(){if(!confirm('Isi 8 soal Yusuf, Pak?')) return;metaRef.chi
 function hapusSoal(key){if(!confirm('Hapus soal ini saja, Pak? Jawaban siswa TIDAK ikut terhapus, aman.'))return;soalRef.child(key).remove();}
 function hapusSemuaSoal(){if(!confirm('Hapus SEMUA soal, Pak? Jawaban siswa TETAP AMAN.'))return;soalRef.remove();}
 function hapusSemuaJawaban(){if(!confirm('Hapus SEMUA jawaban, Pak? Semua anak bisa jawab lagi.'))return;jawabanRef.remove();}
+  function hapusSoalKelas(kelasPilih){
+  let jml = soalList.filter(s=>(s.kelasSoal||'')===kelasPilih).length;
+  if(!jml) return alert('Tidak ada soal '+kelasPilih+', Pak.');
+  if(!confirm('Hapus '+jml+' soal '+kelasPilih+' saja, Pak?\nKelas lain AMAN, tidak ikut terhapus.\nJawaban siswa TETAP AMAN.')) return;
+  soalList.filter(s=>(s.kelasSoal||'')===kelasPilih).forEach(s=>soalRef.child(s.key).remove());
+}
+function hapusJawabanKelas(kelasPilih){
+  let jml = jawabanList.filter(j=>(j.kelas||'')===kelasPilih).length;
+  if(!jml) return alert('Tidak ada jawaban '+kelasPilih+', Pak.');
+  if(!confirm('Hapus '+jml+' jawaban '+kelasPilih+' saja, Pak?\nKelas lain AMAN.\nAnak '+kelasPilih+' bisa jawab lagi.')) return;
+  jawabanList.filter(j=>(j.kelas||'')===kelasPilih).forEach(j=>jawabanRef.child(j.key).remove());
+}
 function simpanJudul(){let j=document.getElementById('judulUlangan').value.trim();if(j) metaRef.child('judul').set(j);}
 function simpanKelas(){metaRef.child('kelas').set(document.getElementById('kelasUlangan').value);}
 function simpanKode(){let b=document.getElementById('kodeUL10Baru').value.trim(),c=document.getElementById('kodeUL11Baru').value.trim(),d=document.getElementById('kodeUL12Baru').value.trim();if(b)metaRef.child('kodeUL10').set(b);if(c)metaRef.child('kodeUL11').set(c);if(d)metaRef.child('kodeUL12').set(d);alert('Kode tersimpan, Pak!');}
