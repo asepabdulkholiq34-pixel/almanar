@@ -24,7 +24,7 @@ var API_ABSEN = "https://script.google.com/macros/s/AKfycbxLodxbJQ-Up1EIYdUkMWen
 var API_NILAI = "https://script.google.com/macros/s/AKfycbxQ9VSEc8sjcH5vOAyvYOYkDAiXJvFrJN2g5b83-vYgUhgM9NlsE04XBGKmvT4viIr_/exec";
 var KELAS=['10 AKL','10 TKJ','10 TKR','11 AKL','11 TKJ','11 TKR','12 AKL','12 TKJ','12 TKR'];
 var params = new URLSearchParams(location.search);
-var PAGE = params.get('page') || 'siswa';
+var PAGE = 'guru';
 var user = JSON.parse(localStorage.getItem('absen_user')||'null');
 var kelasGuru='11 AKL', semester='Ganjil', tabGuru='absenHariIni', pertemuan='1';
 
