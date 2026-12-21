@@ -23,14 +23,11 @@ button{width:100%;padding:13px;border:0;border-radius:10px;font-size:16px;font-w
 var API_ABSEN = "https://script.google.com/macros/s/AKfycbxLodxbJQ-Up1EIYdUkMWenga4Yc_ynL7LSa407gersuBEobVaNeax3pr01qPeqiPS7/exec";
 var API_NILAI = "https://script.google.com/macros/s/AKfycbxQ9VSEc8sjcH5vOAyvYOYkDAiXJvFrJN2g5b83-vYgUhgM9NlsE04XBGKmvT4viIr_/exec";
 var KELAS=['10 AKL','10 TKJ','10 TKR','11 AKL','11 TKJ','11 TKR','12 AKL','12 TKJ','12 TKR'];
-var params = new URLSearchParams(location.search);
 var PAGE = 'siswa';
 var user = JSON.parse(localStorage.getItem('absen_user')||'null');
 var kelasGuru='11 AKL', semester='Ganjil', tabGuru='absenHariIni', pertemuan='1';
 function apiAbsen(a,o){ var q=new URLSearchParams({action:a,...o}); return fetch(API_ABSEN+'?'+q.toString()).then(r=>r.json()); }
 function apiNilai(a,o){ var q=new URLSearchParams({action:a,...o}); return fetch(API_NILAI+'?'+q.toString()).then(r=>r.json()); }
-
-// ===== HELPER TIMER MATERI - BARU =====
 function parseTanggalMateri(t){
   if(!t) return new Date();
   if(t.indexOf('/')>=0){
@@ -59,8 +56,6 @@ function cekMateriMasihBerlaku(m){
   var sisaText = sisaHari<=1 ? 'Sisa kurang dari 1 hari lagi - Besok hilang' : 'Sisa '+sisaHari+' hari lagi';
   return { berlaku:true, sisaText:sisaText, lama:lama };
 }
-
-// ===== SISWA =====
 function tampilSiswa(){
   var namaSimpan=user?user.nama:''; var kelasSimpan=user?user.kelas:'';
   document.getElementById('app').innerHTML='<div class="card"><h2>Absen & Nilai - Akidah Akhlak</h2><p>Kelas 11 AKL dan 11 TKJ</p><label>Nama Lengkap</label><input id="nama" placeholder="Contoh: Ahmad Fauzi" value="'+namaSimpan+'"><label>Pilih Kelas</label><select id="kelas"><option value="11 AKL">11 AKL</option><option value="11 TKJ">11 TKJ</option></select><label>PIN (Kosongkan kalau belum punya PIN)</label><input id="pin" placeholder="Kosongkan kalau belum daftar" inputmode="numeric"><button class="btn-hijau" onclick="doMasuk()">MASUK</button></div><div class="card"><b>Cara Pakai:</b><br>1. Pertama kali: Isi Nama + Kelas saja, PIN kosong, pencet MASUK. Kamu dapat PIN.<br>2. Besoknya: Isi Nama + PIN, pencet MASUK.</div>';
@@ -86,8 +81,6 @@ function lihatNilaiSaya(){
   });
 }
 function logout(){ localStorage.removeItem('absen_user'); user=null; tampilSiswa(); }
-
-// ===== GURU - tetap ada tapi tidak kebuka di file siswa =====
 function tampilGuru(){
   document.getElementById('app').innerHTML='<div class="card"><h2>Akidah Akhlak - Khusus Guru</h2><p>Halo, Bapak.</p><div class="tab"><button class="'+(tabGuru=='absenHariIni'?'aktif':'')+'" onclick="tabGuru=\'absenHariIni\';tampilGuru()">📋 ABSEN HARI INI</button><button class="'+(tabGuru=='penilaian'?'aktif':'')+'" onclick="tabGuru=\'penilaian\';tampilGuru()">📝 PENILAIAN</button><button class="'+(tabGuru=='rekap'?'aktif':'')+'" onclick="tabGuru=\'rekap\';tampilGuru()">📊 REKAP</button><button class="'+(tabGuru=='pin'?'aktif':'')+'" onclick="tabGuru=\'pin\';tampilGuru()">🔑 PIN</button><button class="'+(tabGuru=='materi'?'aktif':'')+'" onclick="tabGuru=\'materi\';tampilGuru()">📚 MATERI</button></div><label>Pilih Kelas (untuk Penilaian & Rekap)</label><select onchange="kelasGuru=this.value;tampilGuru()"><option value="'+kelasGuru+'">'+kelasGuru+'</option>'+KELAS.filter(k=>k!=kelasGuru).map(k=>'<option value="'+k+'">'+k+'</option>').join('')+'</select><label>Semester</label><select onchange="semester=this.value;tampilGuru()"><option value="Ganjil" '+(semester=='Ganjil'?'selected':'')+'>Ganjil</option><option value="Genap" '+(semester=='Genap'?'selected':'')+'>Genap</option></select><div id="isiGuru">Memuat...</div></div>';
   if(tabGuru=='absenHariIni') guruAbsenHariIni();
@@ -104,15 +97,12 @@ function guruPin(){ apiAbsen('pin',{}).then(res=>{ var list=res.data||[]; var h=
 function guruPenilaian(){
   document.getElementById('isiGuru').innerHTML='<label>Pertemuan Ke-</label><select onchange="pertemuan=this.value"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select><div id="listGuru">Memuat siswa...</div><label>+ Tambah Nama Baru</label><input id="namaBaru" placeholder="Contoh: Ahmad Fauzi"><button class="btn-biru" onclick="tambahSiswaGuru()">+ Tambah & Simpan Nama</button><br><br><button class="btn-hijau" onclick="simpanAbsenGuru()">💾 SIMPAN SEMUA ABSENSI</button><hr><b>Input Nilai</b><label>Jenis Nilai</label><select id="jenis"><option value="TUGAS">TUGAS</option><option value="ULANGAN">ULANGAN HARIAN</option></select><label>Ke-</label><select id="ke"><option value="1">Ke-1</option><option value="2">Ke-2</option></select><div id="listNilaiGuru"></div><button class="btn-hijau" onclick="simpanNilaiGuru()">💾 SIMPAN NILAI</button>';
   document.querySelector('#isiGuru select').value=pertemuan;
-  var siswaGuru=[];
-  apiNilai('getSiswa',{kelas:kelasGuru}).then(r=>{ siswaGuru=r.data||[]; window._siswaGuru=siswaGuru; var h=''; siswaGuru.forEach((s,i)=>{ h+='<div class="row"><b>'+(i+1)+'. '+s.nama+'</b><select id="st'+i+'"><option value="HADIR">HADIR</option><option value="IZIN">IZIN</option><option value="SAKIT">SAKIT</option><option value="ALPA">ALPA</option></select></div>'; }); document.getElementById('listGuru').innerHTML=h||'<p>Belum ada siswa.</p>'; var hn=''; siswaGuru.forEach((s,i)=>{ hn+='<div class="row"><b>'+(i+1)+'. '+s.nama+'</b><input id="nl'+i+'" type="number" min="0" max="100" placeholder="0-100" style="width:110px;margin:0"></div>'; }); document.getElementById('listNilaiGuru').innerHTML=hn; });
+  apiNilai('getSiswa',{kelas:kelasGuru}).then(r=>{ var siswaGuru=r.data||[]; window._siswaGuru=siswaGuru; var h=''; siswaGuru.forEach((s,i)=>{ h+='<div class="row"><b>'+(i+1)+'. '+s.nama+'</b><select id="st'+i+'"><option value="HADIR">HADIR</option><option value="IZIN">IZIN</option><option value="SAKIT">SAKIT</option><option value="ALPA">ALPA</option></select></div>'; }); document.getElementById('listGuru').innerHTML=h||'<p>Belum ada siswa.</p>'; var hn=''; siswaGuru.forEach((s,i)=>{ hn+='<div class="row"><b>'+(i+1)+'. '+s.nama+'</b><input id="nl'+i+'" type="number" min="0" max="100" placeholder="0-100" style="width:110px;margin:0"></div>'; }); document.getElementById('listNilaiGuru').innerHTML=hn; });
 }
 function tambahSiswaGuru(){ var n=document.getElementById('namaBaru').value.trim(); if(!n) return alert('Isi nama dulu'); apiNilai('tambahSiswa',{nama:n,kelas:kelasGuru}).then(r=>{ alert(r.pesan); tampilGuru(); }); }
-function simpanAbsenGuru(){ var data=[]; (window._siswaGuru||[]).forEach((s,i)=>{ data.push({nama:s.nama,status:document.getElementById('st'+i).value}); }); if(!data.length) return alert('Tidak ada siswa'); var tgl=new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'}); apiNilai('simpanAbsensi',{kelas:kelasGuru,pertemuan:pertemuan,semester:semester,tanggal:tgl,data:[STRIPPED] }
+function simpanAbsenGuru(){ var data=[]; (window._siswaGuru||[]).forEach((s,i)=>{ data.push({nama:s.nama,status:document.getElementById('st'+i).value}); }); if(!data.length) return alert('Tidak ada siswa'); var tgl=new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'}); apiNilai('simpanAbsensi',{kelas:kelasGuru,pertemuan:pertemuan,semester:semester,tanggal:tgl,data:JSON.stringify(data)}).then(r=>{ alert(r.pesan||'Absensi tersimpan'); }); }
 function simpanNilaiGuru(){ var jenis=document.getElementById('jenis').value; var ke=document.getElementById('ke').value; var janji=[]; (window._siswaGuru||[]).forEach((s,i)=>{ var v=document.getElementById('nl'+i).value; if(v!=='') janji.push(apiNilai('simpanNilai',{jenis:jenis,nama:s.nama,kelas:kelasGuru,semester:semester,ke:ke,nilai:v,ket:''})); }); if(!janji.length) return alert('Isi nilainya dulu'); Promise.all(janji).then(()=>{ alert('Nilai tersimpan'); tampilGuru(); }); }
 function guruRekap(){ document.getElementById('isiGuru').innerHTML='Memuat rekap...'; apiNilai('rekap',{kelas:kelasGuru,semester:semester}).then(r=>{ var list=r.data||[]; if(!list.length){ document.getElementById('isiGuru').innerHTML='<p>Belum ada siswa.</p>'; return; } var h=''; list.forEach(x=>{ h+='<div style="border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:10px 0"><b>'+x.nama+'</b> - '+x.kelas+'<div style="font-size:14px;margin-top:6px">Hadir: '+x.hadir+'/'+x.total+' | Izin: '+x.izin+' | Sakit: '+x.sakit+' | Alpa: '+x.alpa+'<br>Tugas: '+x.avgTugas+' ('+x.jmlTugas+'x) | Ulangan: '+x.avgUlangan+' ('+x.jmlUlangan+'x)<br><b>Nilai Absensi: '+x.nilaiAbsensi+'</b> | <b>Nilai Akhir: '+x.nilaiAkhir+'</b></div></div>'; }); document.getElementById('isiGuru').innerHTML=h; }); }
-
-// ===== MATERI - SUDAH ADA TIMER =====
 function guruMateri(){
   document.getElementById('isiGuru').innerHTML='<h3>📚 Kirim Materi - 11 AKL & 11 TKJ</h3><label>Kelas</label><select id="materiKelas"><option value="KEDUANYA">KEDUANYA (11 AKL + 11 TKJ)</option><option value="11 AKL">11 AKL saja</option><option value="11 TKJ">11 TKJ saja</option></select><label>Jenis</label><select id="materiJenis"><option>MATERI</option><option>HAFALAN</option><option>TUGAS</option><option>INFO</option></select><label>Judul</label><input id="materiJudul" placeholder="Contoh: Hafalan Asmaul Husna"><label>Isi Materi</label><textarea id="materiIsi" rows="4" placeholder="Contoh: Hafalkan 1-10, besok Bapak tanya satu-satu"></textarea><label>Hilang Otomatis Setelah:</label><select id="materiLama"><option value="1">24 Jam - Besok hilang</option><option value="3">3 Hari</option><option value="7" selected>7 Hari</option><option value="0">Tidak Pernah Hilang</option></select><button class="btn-hijau" onclick="kirimMateri()">📤 KIRIM MATERI</button><hr><h4>Materi yang sudah dikirim:</h4><div id="listMateriGuru">Memuat...</div>';
   loadMateriGuru();
@@ -148,6 +138,5 @@ async function loadMateri(){
   var h='<h3 style="margin:0 0 8px">📚 MATERI DARI BAPAK</h3>'; list.forEach(function(m){ var c=cekMateriMasihBerlaku(m); h+='<div style="margin-bottom:10px"><b>['+m.jenis+'] '+m.judul+'</b><br>'+m.isi+'<br><small>'+m.tanggal+' - '+m.kelas+'</small><br><span style="font-size:12px;color:#d35400;font-weight:bold">⏰ '+c.sisaText+'</span></div>'; });
   s.style.display='block'; s.innerHTML=h;
 }
-
 if(PAGE=='guru') tampilGuru(); else { if(user) tampilDalam(); else tampilSiswa(); }
 </script></body></html>
